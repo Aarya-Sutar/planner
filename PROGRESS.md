@@ -4,7 +4,7 @@ Read this file, `DECISIONS.md` and `design.md`.
 
 ## Where things stand
 
-All six phases are built and committed locally: the foundation, the daily loop, every tab, making it yours, and the front page. Nothing is pushed or deployed. It runs with sample data now. "Start my own" gives a real planner kept in that browser only. Real accounts wait for the owner to do `SETUP.md`.
+All six phases are built: the foundation, the daily loop, every tab, making it yours, and the front page. A Supabase project is connected and the first real account works. The site is not online yet. Without a database it runs with sample data, or "Start my own" gives a real planner kept in that browser only.
 
 ## What exists
 
@@ -90,8 +90,7 @@ The whole report is `QA_REPORT.md`.
 
 ## Next
 
-1. The owner does `SETUP.md`. Then run the two-person check by hand on the real project.
-2. Phase 6: the landing page and final polish.
+1. Put it online (`SETUP.md`, section 7). Then run the two-person check by hand on the real project.
 
 ## Traps already hit
 
