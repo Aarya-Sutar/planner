@@ -25,6 +25,13 @@ export async function logEntry(store: Store, t: Tracker, value: number, day: Day
   const once = t.kind === "tick" || t.kind === "choice", part = t.kind === "choice" ? note : "";
   return saveUndo(store, "entries", { ...(once ? { id: stableId(t.id, day), deleted_at: null } : {}), tracker_id: t.id, day, value, note, part, minute, tiny: false, minutes: t.kind === "duration" ? Math.round(value) : (t.minutes ?? 10) });
 }
+/** Makes a day add up to `total`. What is there stays, such as time from the timer, and only the rest is written. A lower total replaces it all. */
+export async function setDay(store: Store, t: Tracker, have: Entry[], day: Day, total: number, minute: number | null) {
+  const real = have.filter(e => e.value > 0), now = real.reduce((a, e) => a + e.value, 0), more = Math.round((total - now) * 100) / 100, id = stableId(t.id, day, "sum"), mine = more > 0 ? real.find(e => e.id === id) : undefined; if (!more) return async () => {};
+  const drop = more < 0 ? await store.remove("entries", ...real.map(e => e.id)) : async () => {}, value = more > 0 ? (mine?.value ?? 0) + more : total; if (value <= 0) return drop;
+  const note = more > 0 ? (mine?.note ?? "") : (real.find(e => e.note)?.note ?? ""), add = await saveUndo(store, "entries", { id, tracker_id: t.id, day, value, minute, note, part: "", tiny: false, minutes: t.kind === "duration" ? Math.round(value) : (t.minutes ?? 10), deleted_at: null });
+  return undoAll(drop, add);
+}
 /** Saves several rows at once and hands back one undo for all of them. */
 export async function saveUndo<T extends Table>(store: Store, t: T, ...patches: New<T>[]) {
   const old = await Promise.all(patches.map(p => (p.id ? store.get(t, p.id) : undefined))), rows = await store.save(t, ...patches);

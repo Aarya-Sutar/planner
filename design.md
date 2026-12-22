@@ -45,6 +45,7 @@ Radii 10 (controls), 18 (tiles), 28 (the room and sheets). No shadows on tiles; 
 
 - **Graphs**: columns for amounts, a line only for things you measure (weight, marks). One axis, one hue per area, a readout above that follows the finger or arrow keys. An empty week is a gap, never a zero in red.
 - **Year grid**: one square a day, 53 weeks on a laptop and 26 on a phone.
+- **Day calendar**, on Habits: a year of squares for one habit or all together, in four greens (`--g1` to `--g4`) by how much was done, with the amounts written in the key. It is about how much, not which area, so it is the one place where the area colour gives way. The last 30 days stand below as columns with their scale.
 - **Reading pile**: books as spines, thicker when longer.
 - **Arranging**: every tile gets a dashed edge, the picked one a solid room-coloured edge with a corner to pull. A copy follows the pointer and the hole moves. One bar holds everything a drag can do.
 - **Builder**: three steps, What, How, When, with the habit drawn at the top as it will look.

@@ -10,7 +10,7 @@ import { defaults, type New, type Row, type Table } from "./schema";
 import { Store } from "./store";
 
 /** Goes up when the sample data changes, so an older copy on a device is replaced. */
-export const DEMO_STAMP = "5:";
+export const DEMO_STAMP = "6:";
 export const DEMO_UID = "00000000-0000-4000-8000-000000000001", OWN_UID = "00000000-0000-4000-8000-000000000002", OWN_DB = "planner-own";
 /** demo: the sample. own: a real planner kept only in this browser. account: one that syncs. */
 interface Session { store: Store; mode: "demo" | "own" | "account"; email: string }

@@ -13,8 +13,10 @@ const Ctx = createContext<{ close: () => void; plan: () => void }>({ close() {},
 export const useDayEnds = () => useContext(Ctx);
 /** Closing the day: bark closes over today's ring and it joins the rest. Saved before anything moves, and any tap skips to the end. */
 export function ClosingProvider({ children }: { children: React.ReactNode }) {
-  const { store } = useSession(), { stage } = useLiving(), t = useToday(), [step, set] = useState<"off" | "moving" | "done">("off"), [sheet, open] = useState<"" | "close" | "plan">(""), btn = useRef<HTMLButtonElement>(null), name = dayName(t.day).weekday;
+  const { store } = useSession(), { stage } = useLiving(), t = useToday(), fresh = useRef(t), [step, set] = useState<"off" | "moving" | "done">("off"), [sheet, open] = useState<"" | "close" | "plan">(""), btn = useRef<HTMLButtonElement>(null), name = dayName(t.day).weekday;
+  useEffect(() => { fresh.current = t; });
   const seal = async () => {
+    await new Promise(r => setTimeout(r, 60)); const t = fresh.current;      // what was just written down belongs to this day
     open(""); set("moving"); await store.save("day_closes", { id: closeId(t.day), day: t.day, done: t.done, due: t.due, closed: true, acts: t.acts.map(a => [Math.round(a.start), Math.round(a.end), a.area]) });
     if (stage) stage.seal(() => set("done")); else set("done");
   };

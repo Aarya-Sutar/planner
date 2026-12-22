@@ -1,7 +1,6 @@
 { "key": "exam-prep", "name": "Exam prep", "about": "Study hours, workouts, routines and test marks for an entrance exam.",
   "trackers": [
-    { "key": "study", "name": "Study", "kind": "duration", "unit": "min", "area": "focus", "schedule": { "type": "daily" }, "goal": 360, "goal_label": "6 h", "tiny_goal": 60, "tiny_label": "1 h", "minutes": 50,
-      "bands": [{ "from": 240, "color": "#d23f31", "label": "4 h" }, { "from": 300, "color": "#e8751a", "label": "5 h" }, { "from": 360, "color": "#e2b100", "label": "6 h" }, { "from": 420, "color": "#7db53c", "label": "7 h" }, { "from": 480, "color": "#23803b", "label": "8 h and over" }] },
+    { "key": "study", "name": "Study", "kind": "duration", "unit": "min", "area": "focus", "schedule": { "type": "daily" }, "goal": 360, "goal_label": "6 h", "tiny_goal": 60, "tiny_label": "1 h", "minutes": 50 },
     { "key": "workout", "name": "Workout", "kind": "choice", "area": "health", "schedule": { "type": "daily" }, "goal_label": "Cardio, yoga or HIIT", "tiny_label": "10 min", "minutes": 30, "parts": ["Cardio", "Yoga", "HIIT", "Other"] },
     { "key": "skin", "name": "Skincare", "kind": "ticks", "area": "health", "schedule": { "type": "daily" }, "goal_label": "Day and night", "minutes": 5, "parts": ["Day", "Night"] },
     { "key": "hair", "name": "Hairwash", "kind": "tick", "area": "health", "schedule": { "type": "weekdays", "days": [3, 5, 7] }, "goal_label": "Wed, Fri and Sun", "minutes": 20 },

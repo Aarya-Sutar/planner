@@ -21,7 +21,7 @@ There are no points, badges or leaderboards, and a missed day is never shown in 
 | | |
 | --- | --- |
 | ![Today: one next thing, the day on a ruler, and the habits due](public/shots/today-laptop.webp) | ![Habits: a month of squares, with the share done each day above](public/shots/habits-laptop.webp) |
-| **Today** picks one next thing and shows the habits due now. | **Habits** is a grid. Tap a square, or swipe across several. |
+| **Today** picks one next thing and shows the habits due now. | **Habits** is a grid. Tap a square, or swipe across several. Below it, a year of days shows how much you did. |
 | ![Money: what is safe to spend today, and how it was worked out](public/shots/money-laptop.webp) | ![Insights: a year of days, and what tends to happen together](public/shots/insights-laptop.webp) |
 | **Money** shows what you can spend today, with this month's bills taken off. | **Insights** has a year of days, and what tends to happen together. |
 

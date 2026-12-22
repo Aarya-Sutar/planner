@@ -54,5 +54,5 @@ it("the setup answers stay when the tab is left and opened again, or the connect
   const synced = p.waitForResponse(r => r.url().endsWith("/rpc/pull_changes")); await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await synced; await p.waitForTimeout(500);
   const kept = async () => expect([await marked(), await p.getByLabel("First").inputValue(), await p.getByLabel("Monthly budget in rupees").inputValue(), await box.isChecked()]).toEqual(["same", "Finish the lab report", "12000", false]);
   await kept(); await c.setOffline(true); await p.waitForTimeout(300); await kept(); await c.setOffline(false); await p.waitForTimeout(800); await kept();
-  await p.getByRole("button", { name: "Open my day" }).click(); await habit(p, "Morning walk").waitFor(); expect(await p.getByText("Finish the lab report").count()).toBeGreaterThan(0); expect(await habit(p, "Gym").count()).toBe(0); expect(errors).toEqual([]);
+  await p.getByRole("button", { name: "Open my day" }).click(); await habit(p, "Morning walk").waitFor(); await p.getByText("Finish the lab report").first().waitFor(); expect(await habit(p, "Gym").count()).toBe(0); expect(errors).toEqual([]);
 });

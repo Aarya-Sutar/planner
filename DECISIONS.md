@@ -79,11 +79,19 @@ Where this leaves the playbook:
 - **Terrain on phones** shows one month, not two, so the hills stay readable at 390 px.
 - **Two extra lines of copy** use "stamped" and "part of the range". A light day gets a kind sentence and never red.
 
+## After launch
+
+- **Amounts get greens, light to strong,** as the owner asked: time at 1, 2 and 4 hours. This replaces the red to green steps for study in the exam preset. Other goals step at a quarter, a half and all of the goal; with no goal for a day, at what a full day has looked like. Anyone can pick other steps in the builder. The rules are in `src/lib/shade.ts`.
+- **In the dark theme the strongest green is the brightest,** so more always stands out more. The amount is always written too.
+- **A limit, such as junk food, uses the habit's own colour,** never green. More of it is not praise.
+- **Time counted in hours is never filled by one tap.** A goal of an hour or more asks how long, because a tap used to claim the whole goal and spoil the graph.
+- **The end of the day asks for one total per habit.** Timer minutes are already in the box, and only the difference is saved. An empty box changes nothing.
+- **With one habit, the line above the squares shows its real amount** and the goal. With several it shows the share kept.
+
 ## Open
 
 1. TODO: the product's name. `APP_NAME` is "Planner" until then.
 2. TODO: confirm the six area colours in `design.md`.
-3. TODO: pick the colour for a study day under 4 hours. It is neutral grey now, and can be changed in the app: open Study, then "Colours for different amounts".
-4. Opening the app from cold with no connection needs a service worker, which the brief does not ask for. An open tab works offline today.
-5. TODO: the real web address, `SITE_URL` in `src/lib/config.ts`. The sharing picture needs it.
-6. TODO: the Cloudflare project name in `wrangler.jsonc`.
+3. Opening the app from cold with no connection needs a service worker, which the brief does not ask for. An open tab works offline today.
+4. TODO: the real web address, `SITE_URL` in `src/lib/config.ts`. The sharing picture needs it.
+5. TODO: the Cloudflare project name in `wrangler.jsonc`.

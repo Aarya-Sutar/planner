@@ -21,7 +21,8 @@ All six phases are built: the foundation, the daily loop, every tab, making it y
 | Graphs | `src/components/charts.tsx` |
 | Widgets | `src/widgets/registry.tsx`, less used ones in `more.tsx` |
 | Arranging a page, adding a tile | `src/widgets/arrange.tsx`, `gallery.tsx`, the sums in `src/lib/layout.ts` |
-| Making a habit, writing down any amount | `src/components/builder.tsx`, `log.tsx` |
+| Making a habit, writing down any amount | `src/components/builder.tsx`, `log.tsx`, `howmuch.tsx` |
+| The day calendar and its shades | `src/areas/daycal.tsx`, `src/lib/shade.ts` |
 | Pages: names, order, new ones | `src/components/pagelist.tsx`, `pageform.tsx`, `src/lib/pages.ts` |
 | First setup | `src/components/start.tsx` |
 | Copies out and in | `src/components/data.tsx`, `src/lib/backup.ts` |

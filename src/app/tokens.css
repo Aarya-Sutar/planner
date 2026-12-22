@@ -6,10 +6,11 @@
   --act:#ff7a59;--act-hover:#ff9074;--on-act:#1c0d08;--slab:#11142e;--on-slab:#fff;--slab-soft:#b4bada;--link:#2438c8;
   --health:#08775a;--on-health:#fff;--focus:#2a5fd0;--on-focus:#fff;--reading:#f3b32b;--on-reading:#1d1503;--reading-mark:#b57a00;--journal:#a82a75;--on-journal:#fff;--tasks:#3f4569;--on-tasks:#fff;--money:#c4441f;--on-money:#fff;
   --white:#fff;--lead:#11142e;--shade:#0d0f22;--shadow:#000;--scorch:#280e04;--glow:#fff8ea;--health-light:#5fd0ae;      /* the same in light and dark */
+  --g1:#7cc49e;--g2:#4cab7a;--g3:#1c7f50;--g4:#0a4a30;      /* how much was done, least to most */
   --r1:10px;--r2:18px;--r3:28px;--out:cubic-bezier(.23,1,.32,1);
 }
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--room:#2235bd;--page:#0d0f22;--tile:#181b38;--sunk:#252949;--ink:#eef0ff;--muted:#a9afd2;--line:#2b3056;--line-strong:#7077a6;--slab:#262b57;--slab-soft:#b9c0e8;--link:#aab6ff;--health:#0a7f61;--tasks:#565e8c;--reading-mark:var(--reading)}}
-:root[data-theme=dark]{color-scheme:dark;--room:#2235bd;--page:#0d0f22;--tile:#181b38;--sunk:#252949;--ink:#eef0ff;--muted:#a9afd2;--line:#2b3056;--line-strong:#7077a6;--slab:#262b57;--slab-soft:#b9c0e8;--link:#aab6ff;--health:#0a7f61;--tasks:#565e8c;--reading-mark:var(--reading)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--room:#2235bd;--page:#0d0f22;--tile:#181b38;--sunk:#252949;--ink:#eef0ff;--muted:#a9afd2;--line:#2b3056;--line-strong:#7077a6;--slab:#262b57;--slab-soft:#b9c0e8;--link:#aab6ff;--health:#0a7f61;--tasks:#565e8c;--reading-mark:var(--reading);--g1:#1d5a45;--g2:#23875f;--g3:#3fbd83;--g4:#92eebb}}
+:root[data-theme=dark]{color-scheme:dark;--room:#2235bd;--page:#0d0f22;--tile:#181b38;--sunk:#252949;--ink:#eef0ff;--muted:#a9afd2;--line:#2b3056;--line-strong:#7077a6;--slab:#262b57;--slab-soft:#b9c0e8;--link:#aab6ff;--health:#0a7f61;--tasks:#565e8c;--reading-mark:var(--reading);--g1:#1d5a45;--g2:#23875f;--g3:#3fbd83;--g4:#92eebb}
 @theme inline{
   --color-room:var(--room);--color-page:var(--page);--color-tile:var(--tile);--color-ink:var(--ink);--color-muted:var(--muted);--color-line:var(--line);--color-act:var(--act);--color-link:var(--link);
   --font-sans:"Mona",system-ui,sans-serif;--radius-1:var(--r1);--radius-2:var(--r2);--radius-3:var(--r3);

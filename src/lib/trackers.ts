@@ -14,6 +14,10 @@ const sum = (e: E[]) => e.reduce((a, x) => a + x.value, 0);
 export const toneOf = (t: Pick<Tracker, "accent" | "area">): AreaName => (AREA_KEYS.includes(t.accent as AreaName) ? (t.accent as AreaName) : t.area);
 /** Kinds where a day holds one reading, such as a weight, rather than an amount that adds up. */
 export const reading = (t: Pick<Tracker, "kind">) => t.kind === "number" || t.kind === "rating" || t.kind === "score";
+/** Kinds where a day's entries add up to an amount. */
+export const adds = (t: Pick<Tracker, "kind">) => t.kind === "duration" || t.kind === "count" || t.kind === "money";
+/** Time that is counted in hours. One tap should not claim a whole day of it, so it asks how long instead. */
+export const hours = (t: Pick<Tracker, "kind" | "goal" | "direction">) => t.kind === "duration" && t.direction !== "at_most" && (t.goal ?? 240) >= 60;
 export const scored = (t: Tracker) => t.direction !== "record" && t.schedule.type !== "any";
 export const byWeek = (t: Tracker) => t.schedule.type === "perWeek" || t.schedule.type === "week";
 export function scheduledOn(t: Tracker, d: Day): boolean {
