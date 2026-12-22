@@ -17,6 +17,8 @@ interface Bit { x: number; y: number; m: number; g: number; t: number; d: number
 type G = WebGL2RenderingContext; type Prog = { use(v: Record<string, unknown>): void };
 
 export class Stage {
+  /** How full the lungs are, from 0 to 1, while someone follows a breathing pattern. The ring grows and settles with it. */
+  breathe: (() => number) | null = null;
   broken = false; onBroken = () => {};
   private gl: G | null = null; private W = 0; private H = 0; private dpr = 1; private raf = 0; private nap: ReturnType<typeof setTimeout> | undefined; private last = 0; private T = 0; private dirty = true; private dead = false; private drift = 0;
   private F = new Spring(0, 0.62); private C = new Spring(0, 0.7); private kick = new Spring(0, 0.42, 0.32); private move = new Spring(1, 0.5, 0.92);
@@ -73,7 +75,7 @@ export class Stage {
     for (const [k, a] of this.acts) { live = a.g.step(dt) || live; if (a.gone && a.g.x === 0) this.acts.delete(k); }
     const s = this.sealAnim; if (s) { s.t += dt * 1000; const k = clamp(s.t / s.ms); this.sealX = s.done ? k : lerp(s.from, s.to, inOut(k)); if (k >= 1) { this.sealAnim = null; s.done?.(); } live = true; }
     if (this.focus) this.drift += dt * 0.06; else if (this.F.x < 0.01) this.drift = 0;
-    this.frame(dt); if (this.fly.length) live = true;
+    this.frame(dt); if (this.fly.length || this.breathe) live = true;
     if ((live || this.dirty) && !this.raf) this.raf = requestAnimationFrame(this.loop);
     else if (this.focus && !this.focus.timer.pausedAt && !this.raf) this.nap = setTimeout(() => this.wake(), 200);          // a long session redraws five times a second, not sixty
   };
@@ -86,7 +88,7 @@ export class Stage {
       const dock = this.slot.closest<HTMLElement>("[data-dock]"); if (dock && ph) { const h = dock.offsetHeight, d = Number(dock.dataset.dock), k = smooth(0, 1, scrollY / Math.max(1, h - d)), b = dock.getBoundingClientRect(); a = { x: lerp(a.x, W - 44, k), y: lerp(a.y, b.bottom - d / 2, k), R: lerp(a.R, 27, k) }; }
       if (this.from && this.move.x < 1) a = mix(this.from, a, this.move.x);
     }
-    const f = { x: W / 2, y: H * (ph ? 0.33 : 0.36), R: ph ? Math.min(W * 0.27, H * 0.15) : H * 0.165 }, c = { x: W / 2, y: H * (ph ? 0.37 : 0.39), R: ph ? Math.min(W * 0.3, H * 0.17) : H * 0.2 };
+    const air = this.breathe && !this.calm() ? 0.72 + this.breathe() * 0.42 : 1, f = { x: W / 2, y: H * (ph ? 0.33 : 0.36), R: (ph ? Math.min(W * 0.27, H * 0.15) : H * 0.165) * air }, c = { x: W / 2, y: H * (ph ? 0.37 : 0.39), R: ph ? Math.min(W * 0.3, H * 0.17) : H * 0.2 };
     return mix(mix(a, f, this.F.x), c, this.C.x);
   }
   /** The interface leaves nearest layer first, and the blue room grows to take its place */

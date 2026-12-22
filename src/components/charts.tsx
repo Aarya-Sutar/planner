@@ -1,0 +1,37 @@
+"use client";
+/* Our own charts. Each one draws once, then follows a finger, the mouse or the arrow keys, and says the same thing in words. */
+import { useEffect, useRef, useState } from "react";
+import { daysBetween, type Day } from "@/lib/day";
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+export const short = (d: Day) => `${Number(d.slice(8))} ${MON[Number(d.slice(5, 7)) - 1]}`; export const monthName = (d: Day) => MON[Number(d.slice(5, 7)) - 1];
+export function useWidth() { const ref = useRef<HTMLDivElement>(null), [w, set] = useState(0); useEffect(() => { const o = new ResizeObserver(([e]) => set(e.contentRect.width)); o.observe(ref.current!); return () => o.disconnect(); }, []); return [ref, w] as const; }
+/** An invisible slider over the picture: it gives the chart a keyboard, a touch target and a spoken value. */
+export function Scrub({ n, at, set, name, say, pick }: { n: number; at: number; set: (i: number | null) => void; name: string; say: string; pick: (x: number, y: number) => number }) {
+  const go = (e: React.PointerEvent<HTMLInputElement>) => { const r = e.currentTarget.getBoundingClientRect(); set(pick(e.clientX - r.left, e.clientY - r.top)); };
+  return <input type="range" className="scrub" min={0} max={Math.max(0, n - 1)} value={at} onChange={e => set(Number(e.target.value))} aria-label={name} aria-valuetext={say} onPointerDown={go} onPointerMove={go} onPointerLeave={() => set(null)} onBlur={() => set(null)} />;
+}
+const nice = (lo: number, hi: number) => { const span = hi - lo || Math.abs(hi) || 1, raw = span / 3, p = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].find(k => k * p >= raw)! * p, a = Math.floor(lo / s) * s, out: number[] = []; for (let v = a; v <= hi + s * 0.999; v += s) out.push(Math.round(v * 1e6) / 1e6); return out; };
+export interface Point { day: Day; v: number }
+/** One line over time. With `dots`, the single entries show behind it as points. */
+export function LineChart({ name, line, dots, show, zero = false, height = 190, lineName }: { name: string; line: Point[]; dots?: Point[]; show: (v: number) => string; zero?: boolean; height?: number; lineName?: string }) {
+  const [ref, w] = useWidth(), [i, set] = useState<number | null>(null), n = line.length, at = i ?? n - 1, all = [...line, ...(dots ?? [])].map(p => p.v), t = nice(zero ? 0 : Math.min(...all), Math.max(...all)), lo = t[0], hi = t[t.length - 1], R = Math.max(56, ...t.map(v => show(v).length * 7.6 + 6)), H = height - 26, first = line[0]?.day, span = Math.max(1, first ? daysBetween(first, line[n - 1].day) : 1);
+  const x = (d: Day) => 6 + (daysBetween(first, d) / span) * Math.max(0, w - R - 12), y = (v: number) => 8 + (1 - (v - lo) / (hi - lo || 1)) * (H - 14); if (n < 2) return <p className="soft">{n ? "One more entry and this becomes a line." : "Nothing to draw yet."}</p>;
+  const p = line[at], q = dots?.[at]; let near = (px: number) => { let b = 0; line.forEach((l, k) => { if (Math.abs(x(l.day) - px) < Math.abs(x(line[b].day) - px)) b = k; }); return b; }; near = near.bind(null);
+  return <figure className="chart" ref={ref}><figcaption className="num"><b>{show(p.v)}</b> <span className="soft">{lineName ? `${lineName}, ` : ""}{short(p.day)}{q ? `. Entry: ${show(q.v)}` : ""}</span></figcaption>
+    <div className="plot" style={{ height }}>{w > 0 && <svg width={w} height={height} aria-hidden="true">{t.map(v => <g key={v}><line x1="0" x2={w - R} y1={y(v)} y2={y(v)} stroke="var(--line)" /><text x={w} y={y(v) + 4} textAnchor="end">{show(v)}</text></g>)}
+      {dots?.map((d, k) => <circle key={k} cx={x(d.day)} cy={y(d.v)} r="3" fill="var(--tone)" opacity=".38" />)}<path className="draw" pathLength="1" d={"M" + line.map(l => `${x(l.day).toFixed(1)} ${y(l.v).toFixed(1)}`).join("L")} fill="none" stroke="var(--mark,var(--tone))" strokeWidth="2.500" strokeLinejoin="round" strokeLinecap="round" />
+      {i != null && <line x1={x(p.day)} x2={x(p.day)} y1="4" y2={H} stroke="var(--line-strong)" />}<circle cx={x(p.day)} cy={y(p.v)} r="5.500" fill="var(--mark,var(--tone))" stroke="var(--tile)" strokeWidth="2.500" /><text x="0" y={height - 4}>{short(first)}</text><text x={w - R} y={height - 4} textAnchor="end">{short(line[n - 1].day)}</text></svg>}
+      <Scrub n={n} at={at} set={set} name={name} say={`${short(p.day)}, ${show(p.v)}`} pick={near} /></div></figure>;
+}
+export interface Col { key: string; label: string; long: string; v: (number | null)[] }
+/** Columns, one or two side by side, on one scale. */
+export function Columns({ name, cols, series, show, height = 190, start }: { name: string; cols: Col[]; series: { name: string; color: string }[]; show: (v: number) => string; height?: number; start?: number }) {
+  const [ref, w] = useWidth(), [i, set] = useState<number | null>(null), at = i ?? start ?? cols.length - 1, c = cols[at], top = Math.max(...cols.flatMap(x => x.v.map(q => q ?? 0)), 0), t = nice(0, top || 1), hi = t[t.length - 1], H = height - 28, two = series.length > 1; if (!c) return null;
+  const say = series.map((s, k) => `${two ? s.name + " " : ""}${c.v[k] == null ? "nothing yet" : show(c.v[k]!)}`).join(", "), wide = cols.length ? w / cols.length : 0, each = Math.min(30, (wide * 0.72 - (two ? 2 : 0)) / series.length), every = Math.ceil(cols.length / Math.max(1, Math.floor(w / 34)));
+  return <figure className="chart" ref={ref}><figcaption className="num">{series.map((s, k) => <span key={s.name}>{two && <i style={{ background: s.color }} />}<b>{c.v[k] == null ? "Nothing yet" : show(c.v[k]!)}</b> <span className="soft">{two ? s.name.toLowerCase() : ""}{!two || k === series.length - 1 ? `${two ? ", " : ""}${c.long}` : ""}</span></span>)}</figcaption>
+    <div className="plot" style={{ height }}>{w > 0 && <svg width={w} height={height} aria-hidden="true">{t.slice(1).map(v => <line key={v} x1="0" x2={w} y1={H - (v / hi) * (H - 6)} y2={H - (v / hi) * (H - 6)} stroke="var(--line)" />)}
+      {cols.map((x, k) => { const mid = (k + 0.5) * wide; return <g key={x.key} opacity={i != null && k !== at ? 0.45 : 1}>{x.v.map((n, q) => { const v = n ?? 0, h = Math.max(v > 0 ? 3 : 0, (v / hi) * (H - 6)), l = mid - (each * series.length + (two ? 2 : 0)) / 2 + q * (each + 2), r = Math.min(5, h, each / 2); return h ? <path key={q} className="rise" style={{ animationDelay: `${Math.min(240, k * 14)}ms`, transformOrigin: `0 ${H}px` }} d={`M${l} ${H}V${H - h + r}Q${l} ${H - h} ${l + r} ${H - h}H${l + each - r}Q${l + each} ${H - h} ${l + each} ${H - h + r}V${H}Z`} fill={series[q].color} /> : null; })}{(cols.length - 1 - k) % every === 0 && <text x={mid} y={height - 6} textAnchor="middle" fontWeight={k === at ? 700 : 400}>{x.label}</text>}</g>; })}<line x1="0" x2={w} y1={H} y2={H} stroke="var(--line-strong)" /></svg>}
+      <Scrub n={cols.length} at={at} set={set} name={name} say={`${c.long}, ${say}`} pick={px => Math.min(cols.length - 1, Math.max(0, Math.floor(px / (wide || 1))))} /></div></figure>;
+}
+/** Amounts by name, longest first. The name and number are always written out. */
+export function Shares({ rows, show }: { rows: { name: string; v: number; color?: string }[]; show: (v: number) => string }) { const top = Math.max(...rows.map(r => r.v), 1); return <ul className="shares num">{rows.map(r => <li key={r.name}><span>{r.name}</span><b>{show(r.v)}</b><i><i style={{ transform: `scaleX(${r.v / top})`, background: r.color ?? "var(--mark,var(--tone))" }} /></i></li>)}</ul>; }

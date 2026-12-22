@@ -9,6 +9,8 @@ import { supabase, supabaseRemote } from "./remote";
 import { defaults, type New, type Row, type Table } from "./schema";
 import { Store } from "./store";
 
+/** Goes up when the sample data changes, so an older copy on a device is replaced. */
+export const DEMO_STAMP = "5:";
 export const DEMO_UID = "00000000-0000-4000-8000-000000000001";
 interface Session { store: Store; mode: "demo" | "account"; email: string }
 const Ctx = createContext<Session | null>(null);
@@ -16,7 +18,8 @@ export const useSession = () => { const s = useContext(Ctx); if (!s) throw Error
 
 /** Opens this person's copy on this device. Returns null when nobody is signed in. */
 async function open(): Promise<Session | null> {
-  if (ls.get(LS.mode) === "demo") { const store = await Store.open("planner-demo", DEMO_UID, null); const today = localNow(realNow(), { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, dayStartMin: 240 }).day; if ((await store.all("profiles"))[0]?.settings.demoDay !== today) await (await import("@/presets/demo")).seedDemo(store, realNow()); return { store, mode: "demo", email: "" }; }
+  if (ls.get(LS.mode) === "demo") { const store = await Store.open("planner-demo", DEMO_UID, null); const today = localNow(realNow(), { timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, dayStartMin: 240 }).day; if ((await store.all("profiles"))[0]?.settings.demoDay !== DEMO_STAMP + today) { const { seedDemo } = await import("@/presets/demo"), fill = () => seedDemo(store, realNow()); await (navigator.locks ? navigator.locks.request("planner-demo", fill) : fill()); }      // two tabs opening at once must not both fill it
+    return { store, mode: "demo", email: "" }; }
   if (!hasBackend) return null; const at = (u: { id: string; email: string }) => Store.open(`planner-${u.id}`, u.id, supabaseRemote(() => supabase()!)), known = ls.json<{ id: string; email: string }>(LS.user);
   if (known) { const store = await at(known); if ((await store.all("profiles")).length) return { store, mode: "account", email: known.email }; store.close(); }      // this device has their planner: open it now, check the sign-in after
   const u = await signedIn(known); if (!u) return null; ls.set(LS.user, JSON.stringify(u));
@@ -62,7 +65,7 @@ export function useClock(): { day: Day; min: number; clock: Clock } {
 let leaving = false;
 /** Leaves this device clean. Changes that never reached the server are lost, so the caller asks first when there are any. */
 export async function leave(store: Store, kind: "demo" | "out" | "deleted") {
-  leaving = true; store.close(); await Store.erase(store.name).catch(() => {}); ls.set(LS.focus, null);
+  leaving = true; store.close(); await Store.erase(store.name).catch(() => {}); ls.set(LS.focus, null); ls.set(LS.draft, null);
   if (kind === "demo") ls.set(LS.mode, null); else { ls.set(LS.user, null); await (await supabase()?.catch(() => null))?.auth.signOut({ scope: "local" }); }
   location.replace("/");
 }

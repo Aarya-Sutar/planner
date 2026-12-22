@@ -41,6 +41,11 @@ Radii 10 (controls), 18 (tiles), 28 (the room and sheets). No shadows on tiles; 
 - **Tiles**: from `src/widgets/registry.tsx`. A new widget is one entry there.
 - **Mood**: one to five rings. Never a face.
 
+- **Graphs**: columns for amounts, a line only for things you measure (weight, marks). One axis, one hue per area, a readout above that follows the finger or arrow keys. An empty week is a gap, never a zero in red.
+- **Year grid**: one square a day, 53 weeks on a laptop and 26 on a phone.
+- **Reading pile**: books as spines, thicker when longer.
+- **Weekly review**: three full-screen steps on the blue room.
+
 ## Motion
 
 | Moment | Time | Rule |

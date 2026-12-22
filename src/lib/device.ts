@@ -1,5 +1,5 @@
 /* Choices that belong to this device rather than the person: theme and how much moves. */
-export const LS = { mode: "planner:mode", user: "planner:user", theme: "planner:theme", motion: "planner:motion", focus: "planner:focus" };
+export const LS = { mode: "planner:mode", user: "planner:user", theme: "planner:theme", motion: "planner:motion", focus: "planner:focus", draft: "planner:draft", sound: "planner:sound", calendar: "planner:calendar" };
 export const ls = {
   get: (k: string) => { try { return localStorage.getItem(k); } catch { return null; } },
   set: (k: string, v: string | null) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch { /* private window */ } },

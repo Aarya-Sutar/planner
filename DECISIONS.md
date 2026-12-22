@@ -1,5 +1,23 @@
 # Decisions
 
+## Phases 3 and 4, every tab
+
+- **The owner, 22 December 2026:** the look is good; fill in the other tabs. Phases 3 and 4 were built in one go for that reason.
+- **Our own repeat rules** (`src/lib/repeat.ts`) instead of rrule. Daily, weekly, monthly and yearly with an end date are all the forms offer. An imported event that repeats in a way we cannot follow is added once, and the page says so.
+- **Our own dragging on the calendar** instead of dnd-kit. Dropping on a time needs pixel to minute maths either way. Everything that can be dragged can also be opened and given a day.
+- **A monthly thing on the 31st** falls on the last day of a short month, then goes back to the 31st.
+- **Areas find their habit** (sleep, water, weight, reading) by a setting, or by the best fit in kind and name. `src/lib/links.ts`.
+- **Moving money into a jar is not spending.** It shows in the jar and its chart, and does not count in spending graphs.
+- **Hide amounts** covers every page, Insights and Today too. Hiding body numbers does the same for weight.
+- **One journal row a day.** Each keystroke is also written to the device at once, so a crash between saves loses nothing.
+- **186 questions, shuffled once per round,** so none comes back within 90 days.
+- **Patterns** need 21 days that hold both things, always give the count, and never claim a cause. A weekly habit is left out, because it has no single day.
+- **"Habits kept" leaves today out** until the day is over, so an unfinished day never looks like a bad one.
+- **Weekly reviews are notes** with the tag `review` and the week's first day. No new table. The journal's note list and search leave them out.
+- **The small build of the checking library** (`zod/mini`) on the first screen. It accepted and refused the same rows as the full one for every table.
+- **Habits on a phone** put the name above seven squares of about 46 px, so one thumb can hit them.
+- **Sound is made in the browser** (rain, brown noise, a bell). No audio files to download.
+
 ## Phase 2
 
 - **The owner's answer to the second pass (22 December 2026).** Go ahead, with a new colour theme and a richer design. The green is gone.

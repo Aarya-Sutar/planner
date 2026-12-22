@@ -1,9 +1,7 @@
 "use client";
-import { useSyncExternalStore } from "react";
 import { useToday } from "@/components/board";
+import { usePhone } from "@/components/tile";
 import { sizes, WIDGETS } from "./registry";
-const q = "(max-width: 899px)", watch = (f: () => void) => { const m = matchMedia(q); m.addEventListener("change", f); return () => m.removeEventListener("change", f); };
-export const usePhone = () => useSyncExternalStore(watch, () => matchMedia(q).matches, () => false);
 /** Lays out one page. Phone and laptop keep their own order and sizes. */
 export function WidgetGrid({ pageId }: { pageId: string }) {
   const { widgets } = useToday(), phone = usePhone(), list = widgets.filter(w => w.page_id === pageId && !w.hidden).sort((a, b) => (phone ? a.phone_position - b.phone_position : a.position - b.position));

@@ -1,2 +1,2 @@
-import { AreaPage } from "@/components/area";
-export default function Page() { return <AreaPage slug="reading" />; }
+import { ReadingPage } from "@/areas/reading";
+export default function Page() { return <ReadingPage />; }
