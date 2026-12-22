@@ -17,7 +17,7 @@ const A = 360, B = 1500, at = (m: number) => Math.min(100, Math.max(0, ((m - A) 
 
 export function TodayPage() {
   const t = useToday(), { store } = useSession(), { stage } = useLiving(), start = useFocus(), { close, plan: open } = useDayEnds(), say = useToast(), tasks = useRows("tasks"), [skip, swap] = useState(0), room = useRef<HTMLElement>(null), n = t.next[skip % Math.max(1, t.next.length)], name = dayName(t.day), page = t.pages.find(p => p.slug === "today");
-  useEffect(() => { document.title = `Today | ${APP_NAME}`; }, []);
+  useEffect(() => { document.title = `${page?.title ?? "Today"} | ${APP_NAME}`; }, [page?.title]);
   useLayoutEffect(() => { const e = room.current!, o = new ResizeObserver(() => { e.style.setProperty("--roomh", `${e.offsetHeight}px`); stage?.relayout(); }); o.observe(e); return () => o.disconnect(); }, [stage]);
   const plan = n && !t.closed ? { from: n.kind === "event" ? t.min : t.min, len: n.minutes } : null;
   const back = t.away >= 3 && !t.closed, morning = !back && !t.three.length && t.min < 720 && t.profile.settings.opened !== t.day, small = t.habits.filter(h => !measure(h.tracker, h.today).kept).sort((a, b) => (a.tracker.minutes ?? 15) - (b.tracker.minutes ?? 15))[0]?.tracker, old = back && tasks ? taskGroups(tasks, t.day).earlier : [];

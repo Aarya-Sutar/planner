@@ -13,3 +13,9 @@
   --color-room:var(--room);--color-page:var(--page);--color-tile:var(--tile);--color-ink:var(--ink);--color-muted:var(--muted);--color-line:var(--line);--color-act:var(--act);--color-link:var(--link);
   --font-sans:"Mona",system-ui,sans-serif;--radius-1:var(--r1);--radius-2:var(--r2);--radius-3:var(--r3);
 }
+/* other walls for the room, picked in settings. Blue is the one this was drawn with. */
+:root[data-accent=pine]{--room:#0b5a4c;--room-deep:#06312b;--room-line:#46a08e;--room-soft:#c2ebdf;--room-well:#073f36;--room-block:#1f7f6c;--link:#0b5a4c}
+:root[data-accent=plum]{--room:#7a1f5c;--room-deep:#3f0f30;--room-line:#bd6a9c;--room-soft:#f8cfe6;--room-well:#571341;--room-block:#a23f80;--link:#7a1f5c}
+:root[data-accent=ink]{--room:#262b52;--room-deep:#0f1230;--room-line:#6a72ad;--room-soft:#ccd1f0;--room-well:#181c3a;--room-block:#4a528c;--link:#2f3666}
+@media (prefers-color-scheme:dark){:root[data-accent=pine]:not([data-theme=light]){--room:#0a5548;--link:#8fdcc9}:root[data-accent=plum]:not([data-theme=light]){--room:#701c54;--link:#f0a9d3}:root[data-accent=ink]:not([data-theme=light]){--room:#2a305c;--link:#b9c0f2}}
+:root[data-theme=dark][data-accent=pine]{--room:#0a5548;--link:#8fdcc9}:root[data-theme=dark][data-accent=plum]{--room:#701c54;--link:#f0a9d3}:root[data-theme=dark][data-accent=ink]{--room:#2a305c;--link:#b9c0f2}

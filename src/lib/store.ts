@@ -40,20 +40,30 @@ export class Store {
   async all<T extends Table>(t: T): Promise<Row<T>[]> { return ((await this.db.getAll(t)) as Row<T>[]).filter(r => !r.deleted_at); }
   async get<T extends Table>(t: T, id: string) { return (await this.db.get(t, id)) as Row<T> | undefined; }
 
+  /** Every row of a table, deleted ones too. */
+  async raw<T extends Table>(t: T): Promise<Row<T>[]> { return (await this.db.getAll(t)) as Row<T>[]; }
+
   /** Saves one or more rows together. Give an id to change a row, leave it out to make one. */
-  async save<T extends Table>(t: T, ...patches: New<T>[]): Promise<Row<T>[]> {
-    const tx = this.db.transaction([t, "outbox"], "readwrite"), rows: Row<T>[] = [], queue = tx.objectStore("outbox");
+  async save<T extends Table>(t: T, ...patches: New<T>[]): Promise<Row<T>[]> { return (await this.saveMany([[t, patches as New<Table>[]]]))[0] as Row<T>[]; }
+  /** Saves rows of several tables in one step: either all of it is kept or none of it is. */
+  async saveMany(list: [Table, New<Table>[]][]): Promise<Row<Table>[][]> {
+    const names = [...new Set(list.map(([t]) => t))]; if (!names.length) return [];
+    const tx = this.db.transaction([...names, "outbox"], "readwrite"), out: Row<Table>[][] = [], queue = tx.objectStore("outbox");
     try {
-      for (const p of patches) {
-        const id = p.id ?? newId(), old = (await tx.objectStore(t).get(id)) as Any | undefined, now = new Date(Math.max(Date.now(), old ? ms(old.edited_at) + 1 : 0)).toISOString();
-        const row: Record<string, unknown> = { ...defaults(t), created_at: now, updated_at: now, deleted_at: null, ...old, ...p, id, user_id: this.uid, edited_at: now };
-        if (t === "journal_entries") { const q = (await queue.get(`${t}:${id}`)) as Queued | undefined; row.base_rev = q ? old!.base_rev : (old?.rev ?? null); row.rev = newId(); }   // which version this edit started from
-        const ok = schemas[t].parse(row) as Row<T>;
-        await tx.objectStore(t).put(ok); if (this.remote) await queue.put({ key: `${t}:${id}`, table: t, id, edited_at: now } satisfies Queued); rows.push(ok);
+      for (const [t, patches] of list) {
+        const rows: Row<Table>[] = [];
+        for (const p of patches) {
+          const id = p.id ?? newId(), old = (await tx.objectStore(t).get(id)) as Any | undefined, now = new Date(Math.max(Date.now(), old ? ms(old.edited_at) + 1 : 0)).toISOString();
+          const row: Record<string, unknown> = { ...defaults(t), created_at: now, updated_at: now, deleted_at: null, ...old, ...p, id, user_id: this.uid, edited_at: now };
+          if (t === "journal_entries") { const q = (await queue.get(`${t}:${id}`)) as Queued | undefined; row.base_rev = q ? old!.base_rev : (old?.rev ?? null); row.rev = newId(); }   // which version this edit started from
+          const ok = schemas[t].parse(row) as Row<Table>;
+          await tx.objectStore(t).put(ok); if (this.remote) await queue.put({ key: `${t}:${id}`, table: t, id, edited_at: now } satisfies Queued); rows.push(ok);
+        }
+        out.push(rows);
       }
-      this.rowWatch.forEach(f => f(t, rows)); await tx.done;
-    } catch (e) { this.rowWatch.forEach(f => f(t)); try { tx.abort(); } catch { /* already over */ } await tx.done.catch(() => {}); throw e; }
-    this.channel?.postMessage([t]); await this.count(); this.soon(); return rows;
+      list.forEach(([t], i) => this.rowWatch.forEach(f => f(t, out[i]))); await tx.done;
+    } catch (e) { names.forEach(t => this.rowWatch.forEach(f => f(t))); try { tx.abort(); } catch { /* already over */ } await tx.done.catch(() => {}); throw e; }
+    this.channel?.postMessage(names); await this.count(); this.soon(); return out;
   }
   /** Marks rows as deleted and hands back a way to undo it. */
   async remove<T extends Table>(t: T, ...ids: string[]) {

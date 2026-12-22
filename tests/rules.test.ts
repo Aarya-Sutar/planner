@@ -67,6 +67,6 @@ describe("two years of data", () => {
 });
 
 it("every preset is valid, and Today only uses widgets and habits that exist", async () => {
-  const { Preset } = await import("@/lib/presets"), names = ["habits", "three", "money", "reading", "evening", "tracker"];
+  const { Preset } = await import("@/lib/presets"), names = Object.keys((await import("@/widgets/registry")).WIDGETS);
   for (const f of ["student-builder", "exam-prep", "simple"]) { const p = Preset.parse((await import(`../src/presets/${f}.json`)).default), keys = p.trackers.map(t => t.key); for (const w of p.today) { expect(names).toContain(w.type); if (w.tracker) expect(keys).toContain(w.tracker); } expect(p.trackers.find(t => t.key === "weight")?.counts_streak ?? false).toBe(false); }
 });

@@ -2,19 +2,18 @@
 import { usePathname, useRouter } from "next/navigation";
 import { useId, useMemo, useRef, useState } from "react";
 import { logEntry, saveUndo } from "@/lib/actions";
-import { addDays, dayName, span, time, type Day } from "@/lib/day";
+import { addDays, dayName, near, short, span, time, type Day } from "@/lib/day";
 import { linked } from "@/lib/links";
 import { money } from "@/lib/money";
 import { quick, type Guess } from "@/lib/quick";
 import { logReading } from "@/lib/reading";
 import { useRows, useSession } from "@/lib/session";
 import { useToday } from "./board";
-import { short } from "./charts";
 import { useEditor } from "./editor";
 import { Icon } from "./icons";
 import { hrefOf } from "./shell";
 import { useToast } from "./ui";
-export const near = (d: Day, today: Day) => (d === today ? "today" : d === addDays(today, 1) ? "tomorrow" : d === addDays(today, -1) ? "yesterday" : d > today && d < addDays(today, 7) ? dayName(d).weekday : short(d));
+export { near } from "@/lib/day";
 const HINTS: Record<string, string[]> = { "": ["Gym 4pm tomorrow", "Chai 20", "Read 15 pages"], calendar: ["Dentist Friday 11:30", "Lab 2 to 4 pm Tuesday"], habits: ["Morning walk", "Read 15 pages"], health: ["Weight 71.2", "Gym"], focus: ["Finish the report by 9pm", "Essay 90 min Thursday"], money: ["Chai 20", "Earned 5000 freelance"], reading: ["Read 15 pages"], journal: ["Call Meera tomorrow"], insights: ["Weight 71.2"] };
 interface Opt { key: string; icon: string; text: string; side?: string; go: () => unknown }
 /** One box: it says what it understood before saving anything, and finds what is already there. */

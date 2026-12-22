@@ -20,8 +20,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   return <SessionProvider waiting={<Waiting />} away={away}><Toasts><Living><BoardProvider waiting={n => <Waiting note={n} />}><FocusProvider><ClosingProvider><EditorProvider><Frame>{children}</Frame></EditorProvider></ClosingProvider></FocusProvider></BoardProvider></Living></Toasts></SessionProvider>;
 }
 export const hrefOf = (p: { slug: string; id: string; kind: string }) => (p.kind === "custom" ? `/app/page/?id=${p.id}` : p.slug === "today" ? "/app/" : `/app/${p.slug}/`);
-export function syncText(s: { state: string; waiting: number; refused: number }, demo: boolean) {
-  if (demo) return "Sample data, kept on this device."; const n = s.waiting === 1 ? "1 change" : `${s.waiting} changes`;
+export function syncText(s: { state: string; waiting: number; refused: number }, mode: string) {
+  if (mode === "demo") return "Sample data, kept on this device."; if (mode === "own") return "Kept in this browser only."; const n = s.waiting === 1 ? "1 change" : `${s.waiting} changes`;
   if (s.refused) return s.refused === 1 ? "1 change was not accepted. See settings." : `${s.refused} changes were not accepted. See settings.`;
   if (s.state === "signin") return "Sign in again to sync."; if (s.state === "offline") return s.waiting ? `No connection. ${n} kept here.` : "No connection. Nothing is waiting."; return s.waiting || s.state === "syncing" ? "Saving" : "Saved on all your devices.";
 }
@@ -31,7 +31,7 @@ function Links({ onGo, className, from = 0, phone = false }: { onGo?: () => void
   return <>{list.map((p, i) => i < from ? null : <li key={p.id} className={!phone && i > 3 ? "lap" : className}><Link href={hrefOf(p)} prefetch={false} aria-current={here(p) ? "page" : undefined} onClick={onGo}><Icon name={p.icon} />{p.title}</Link></li>)}</>;
 }
 function Frame({ children }: { children: React.ReactNode }) {
-  const { mode, store } = useSession(), status = useSyncStatus(), path = usePathname(), [more, open] = useState(false), edit = useEditor(), demo = mode === "demo", text = syncText(status, demo), id = "main";
+  const { mode, store } = useSession(), status = useSyncStatus(), path = usePathname(), [more, open] = useState(false), edit = useEditor(), demo = mode === "demo", text = syncText(status, mode), id = "main";
   const shut = useCallback(() => open(false), []);
   return <><a className="skip" href="#main">Skip to the page</a><div className="app">
     <nav className="nav" aria-label="Pages" data-depth="1"><p className="railfoot brand wide">{APP_NAME}</p>
@@ -40,7 +40,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       <div className="railfoot foot"><Link href="/app/settings/" prefetch={false} aria-current={path === "/app/settings/" ? "page" : undefined}><Icon name="settings" />Settings</Link><p role="status">{text}</p>{demo && <button className="textlink" onClick={() => leave(store, "demo")}>Remove sample data</button>}</div></nav>
     <main id={id} tabIndex={-1}>{children}{demo && <p className="foot phonefoot" data-depth=".9">{text} <button className="textlink" onClick={() => leave(store, "demo")}>Remove sample data</button></p>}{!demo && <p className="foot phonefoot" data-depth=".9">{text}</p>}</main></div>
     <button className="fab" data-depth="1" onClick={() => edit({ t: "add" })} aria-label="Add or find"><Icon name="plus" size={26} /></button>
-    <Sheet open={more} onClose={shut} title="More"><ul className="morelist"><Suspense><Links onGo={shut} from={4} phone /></Suspense><li><Link href="/app/settings/" prefetch={false} onClick={shut}><Icon name="settings" />Settings</Link></li></ul></Sheet></>;
+    <Sheet open={more} onClose={shut} title="More"><ul className="morelist"><Suspense><Links onGo={shut} from={4} phone /></Suspense><li><Link href="/app/settings/" prefetch={false} onClick={shut}><Icon name="settings" />Settings</Link></li></ul><Link className="textlink topgap" href="/app/settings/#pages" prefetch={false} onClick={shut}>Change the pages and their order</Link></Sheet></>;
 }
 /** The blue header on every page but Today, with the ring docked small in the corner. */
 export { PageHead } from "./pagehead";

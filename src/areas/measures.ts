@@ -4,7 +4,7 @@ import { addDays, daysInMonth, monthStart, span, weekStart, type Day } from "@/l
 import { flag, linked } from "@/lib/links";
 import { patterns, type Amount, type Pattern } from "@/lib/patterns";
 import type { AreaName, Row } from "@/lib/schema";
-import { byWeek, group, measure, scored, slots } from "@/lib/trackers";
+import { byWeek, group, measure, scored, slots, toneOf, reading as readingKind } from "@/lib/trackers";
 import { amount } from "@/widgets/tracker";
 import { short } from "@/components/charts";
 type Today = ReturnType<typeof useToday>;
@@ -21,9 +21,9 @@ export function measuresOf(t: Today, r: Raw, show: (p: number) => string): Measu
     { key: "moving", name: "Moving", area: "health", at: adds(r.moves.filter(w => w.kind !== "gym").map(w => ({ day: w.day, v: w.minutes ?? 0 })), t.day), how: "sum", show: v => span(Math.round(v)) }, { key: "spent", name: "Spent", area: "money", at: adds(r.spent.filter(x => x.direction === "out" && !x.jar_id).map(x => ({ day: x.day, v: x.amount_paise })), t.day), how: "sum", show: v => show(Math.round(v / 100) * 100) });
   for (const x of on) {
     const days = group(t.entries.filter(e => e.tracker_id === x.id && e.day <= t.day)), hide = flag(t.profile, "hideWeight") && x.id === linked("weight", t.trackers, t.profile)?.id, plain = x.kind === "tick" || x.kind === "ticks" || x.kind === "choice";
-    if (plain && (byWeek(x) || !scored(x))) out.push({ key: x.id, name: x.name, area: x.area, at: new Map([...days].map(([d, e]) => [d, measure(x, e).kept ? 1 : 0])), how: "sum", show: v => (Math.round(v) === 1 ? "Once" : `${Math.round(v)} times`) });
-    else if (plain) out.push({ key: x.id, name: x.name, area: x.area, at: habitDays(t, x.id), how: "share", show: percent });
-    else { const line = x.kind === "number" || x.kind === "rating" || x.kind === "score"; out.push({ key: x.id, name: x.name, area: x.area, at: new Map([...days].map(([d, e]) => [d, line ? mean(e.map(q => q.value)) : e.reduce((a, q) => a + q.value, 0)] as const).filter(([, v]) => !line || v > 0)), how: line ? "mean" : "sum", line, show: v => (hide ? "Hidden" : amount(x, Math.round(v * 10) / 10)) }); }
+    if (plain && (byWeek(x) || !scored(x))) out.push({ key: x.id, name: x.name, area: toneOf(x), at: new Map([...days].map(([d, e]) => [d, measure(x, e).kept ? 1 : 0])), how: "sum", show: v => (Math.round(v) === 1 ? "Once" : `${Math.round(v)} times`) });
+    else if (plain) out.push({ key: x.id, name: x.name, area: toneOf(x), at: habitDays(t, x.id), how: "share", show: percent });
+    else { const line = readingKind(x); out.push({ key: x.id, name: x.name, area: toneOf(x), at: new Map([...days].map(([d, e]) => [d, line ? mean(e.map(q => q.value)) : e.reduce((a, q) => a + q.value, 0)] as const).filter(([, v]) => !line || v > 0)), how: line ? "mean" : "sum", line, show: v => (hide ? "Hidden" : amount(x, Math.round(v * 10) / 10)) }); }
   }
   return out;
 }

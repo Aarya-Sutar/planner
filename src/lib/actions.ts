@@ -3,7 +3,7 @@ import type { Day } from "./day";
 import { stableId } from "./id";
 import type { Entry, New, Row, Table, Tracker } from "./schema";
 import type { Store } from "./store";
-import { measure } from "./trackers";
+import { measure, toneOf } from "./trackers";
 /** The row a tap on a habit would write. Its id is fixed by habit and day, so the same tap on two devices is one row. */
 export function tapEntry(t: Tracker, today: Entry[], day: Day, minute: number, tiny: boolean): New<"entries"> & { id: string } {
   const have = today.reduce((a, e) => a + e.value, 0), big = t.goal ?? 1, full = t.minutes ?? 10, base = { tracker_id: t.id, day, minute, tiny, note: "", deleted_at: null };
@@ -32,4 +32,4 @@ export async function saveUndo<T extends Table>(store: Store, t: T, ...patches: 
 }
 /** Undoes several things together, the last one first. */
 export const undoAll = (...f: (() => Promise<unknown>)[]) => async () => { for (const u of [...f].reverse()) await u(); };
-export const actOf = (t: Tracker, e: New<"entries"> & { id: string }): Act => ({ key: e.id, start: (e.minute ?? 720) - (e.minutes ?? 10), end: e.minute ?? 720, area: t.area, size: e.tiny ? 0.5 : 1 });
+export const actOf = (t: Tracker, e: New<"entries"> & { id: string }): Act => ({ key: e.id, start: (e.minute ?? 720) - (e.minutes ?? 10), end: e.minute ?? 720, area: toneOf(t), size: e.tiny ? 0.5 : 1 });

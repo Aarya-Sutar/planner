@@ -1,5 +1,19 @@
 # Decisions
 
+## Phase 5, make it yours
+
+- **"Start my own" works without accounts.** The data stays in that browser, in its own database, and the menu says so. Without it nobody could use the planner for real until Supabase is set up. To move to an account later: save a copy, then bring it in.
+- **Our own arranging** instead of a grid library. It shares its maths with the tiles already on the page, and works with keys and buttons as well as dragging.
+- **Tiles flow in order;** a person sets order and size, never an exact cell. Nothing can overlap or leave the screen.
+- **Phone and laptop layouts are separate,** as the brief asks. The bar says which one is being changed.
+- **Every move is saved at once.** Done offers one Undo for the whole session.
+- **Blank still has three tiles:** habits, top three and the end of the day. An empty Today gave a new habit nowhere to show.
+- **A copy is one JSON file with every row,** checked row by row before anything is written. The sheet shows what would change first. "Add to mine" keeps the newer of two versions; "Replace mine" says what goes. Either can be undone.
+- **No bringing a copy into the sample,** because the sample is made fresh every day.
+- **Spreadsheet cells that start like a formula** are written as text, so a file cannot run anything in Excel.
+- **Four wall colours,** blue by default. The coral button and the six area colours do not change with them.
+- **A habit may take another area's colour** if its owner picks it. Until then it has its area's.
+
 ## Phases 3 and 4, every tab
 
 - **The owner, 22 December 2026:** the look is good; fill in the other tabs. Phases 3 and 4 were built in one go for that reason.
@@ -51,5 +65,5 @@
 
 1. TODO: the product's name. `APP_NAME` is "Planner" until then.
 2. TODO: confirm the six area colours in `design.md`.
-3. TODO: pick the colour for a study day under 4 hours. It is neutral grey now.
-4. Opening the app from cold with no connection needs a service worker, which the brief does not ask for. An open tab works offline today. Worth adding in Phase 3?
+3. TODO: pick the colour for a study day under 4 hours. It is neutral grey now, and can be changed in the app: open Study, then "Colours for different amounts".
+4. Opening the app from cold with no connection needs a service worker, which the brief does not ask for. An open tab works offline today. Worth adding in Phase 6?

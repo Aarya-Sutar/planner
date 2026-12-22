@@ -18,6 +18,6 @@ export function BoardProvider({ children, waiting }: { children: React.ReactNode
   useEffect(() => { if (stage && board) { stage.setHistory(board.history); stage.setDay(board.acts, min, board.due ? board.done / board.due : 0, !!board.closed); } }, [stage, board, min]);
   if (!ready || !board || !pages || !widgets || !books) return waiting();
   // only a finished sync proves that someone is new; before that they may simply be on a new device
-  if (isNew && mode === "account") return sync.state === "synced" ? <Suspense fallback={waiting()}><Start day={day} /></Suspense> : waiting(sync.state === "syncing" ? undefined : "This device needs a connection the first time, to fetch your planner.");
+  if (isNew && mode !== "demo") return mode === "own" || sync.state === "synced" ? <Suspense fallback={waiting()}><Start day={day} /></Suspense> : waiting(sync.state === "syncing" ? undefined : "This device needs a connection the first time, to fetch your planner.");
   return <Ctx value={{ ...board, day, min, clock, profile, trackers: trackers!, entries: entries!, pages, widgets, books, closes: day_closes! }}>{children}</Ctx>;
 }

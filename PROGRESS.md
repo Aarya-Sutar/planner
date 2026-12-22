@@ -4,7 +4,7 @@ Read this file, `DECISIONS.md` and `design.md`.
 
 ## Where things stand
 
-Phases 2, 3 and 4 are built and committed locally: the foundation, the daily loop and every tab. Nothing is pushed or deployed. It runs with sample data now. Real accounts wait for the owner to do `SETUP.md`.
+Phases 2 to 5 are built and committed locally: the foundation, the daily loop, every tab, and making it yours. Nothing is pushed or deployed. It runs with sample data now. "Start my own" gives a real planner kept in that browser only. Real accounts wait for the owner to do `SETUP.md`.
 
 ## What exists
 
@@ -19,8 +19,13 @@ Phases 2, 3 and 4 are built and committed locally: the foundation, the daily loo
 | The sums behind Insights | `src/areas/measures.ts` |
 | Adding and editing sheets, quick add, search | `src/components/sheets.tsx`, `editor.tsx`, `add.tsx` |
 | Graphs | `src/components/charts.tsx` |
-| Widgets | `src/widgets/registry.tsx` |
-| Presets and sample data | `src/presets/` |
+| Widgets | `src/widgets/registry.tsx`, less used ones in `more.tsx` |
+| Arranging a page, adding a tile | `src/widgets/arrange.tsx`, `gallery.tsx`, the sums in `src/lib/layout.ts` |
+| Making a habit, writing down any amount | `src/components/builder.tsx`, `log.tsx` |
+| Pages: names, order, new ones | `src/components/pagelist.tsx`, `pageform.tsx`, `src/lib/pages.ts` |
+| First setup | `src/components/start.tsx` |
+| Copies out and in | `src/components/data.tsx`, `src/lib/backup.ts` |
+| Presets and sample data | `src/presets/`. Private ones go in `presets/personal/`, kept out of git |
 
 ## Run it
 
@@ -37,6 +42,16 @@ Phases 2, 3 and 4 are built and committed locally: the foundation, the daily loo
     npm run test:e2e       two people and two devices in Chrome (about 40 s). Removes out/, so build again after
 
 Run them one at a time. Together they starve this laptop and time out.
+
+## Proved in Phase 5
+
+- 190 unit tests, including a copy going out and back unchanged, a damaged or foreign file being refused, and tiles never overlapping.
+- In Chrome, from the front page to a useful Today in 1.7 s by script, with one habit dropped and one task typed. A person needs three taps and one line, but nobody has been timed.
+- A whole exam-prep list, made by hand from Blank with no code: study with three colour steps, workout with choices, skincare in two parts, hairwash on set days, weight, junk food at most 3 a week, energy 1 to 5. Test marks and money put aside have their own tiles.
+- Tiles move by mouse, finger, buttons and keys, resize by the corner or Shift and an arrow, and one Undo puts a whole session back. Phone and laptop keep separate layouts.
+- A copy brought into an emptied browser gives back the pages, the habits and what was done.
+- axe finds nothing in arrange mode, the gallery, the builder, setup, the import sheet, or any wall colour in light (laptop) and dark (phone). Compact keeps every target at 44 px.
+- Slow phone, two years of data: habits usable in 2.32 s, a tick in 76 ms, 225 KB of script (220 before).
 
 ## Proved in Phases 3 and 4
 
@@ -57,13 +72,13 @@ Run them one at a time. Together they starve this laptop and time out.
 
 - The real Supabase, its email, and password reset end to end.
 - A real phone, Safari, Firefox, a screen reader by ear, and how the focus sounds sound.
+- Setup timed with a real person.
 - A quick tap in the middle of a habit row on a phone lands on "Just 10 min". Watch for this in real use.
 
 ## Next
 
 1. The owner does `SETUP.md`. Then run the two-person check by hand on the real project.
-2. Phase 5: arrange mode, the full tracker builder, custom pages, first-run setup, export and import.
-3. Phase 6: the landing page and final polish.
+2. Phase 6: the landing page and final polish.
 
 ## Traps already hit
 
@@ -72,5 +87,6 @@ Run them one at a time. Together they starve this laptop and time out.
 - `npm run test:e2e` builds a copy that points at the test database. It deletes `out/` so that copy can never be published.
 - Phase 1 studies live in `studies/`, with their own tools in `.tools/`.
 - Never link `node_modules` into another folder. `git worktree remove` follows the link and empties the real one. If it happens, `npm ci` puts it back.
+- In a browser check, wait for scrolling to stop before measuring where a tile is, and wait for a tick to show before leaving the page.
 - Import checks from `src/lib/z.ts`, not `zod`, in anything the first screen loads.
 - Run the browser check groups one after another. Several at once time out or crash the test browser, and mean nothing.

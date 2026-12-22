@@ -18,7 +18,7 @@ afterAll(async () => { await b?.close(); await web?.stop(); await api?.stop(); }
 
 it("two devices, offline and back, and a second person who sees none of it", async () => {
   const phone = await device(true), laptop = await device(), other = await device();
-  await enter(phone.p, "/sign-up/", "ann@example.test"); await phone.p.getByRole("button", { name: /^Student builder/ }).waitFor(); await phone.p.waitForTimeout(700); await phone.p.screenshot({ path: "review/tmp/start.png" }); await phone.p.getByRole("button", { name: /^Student builder/ }).click();
+  await enter(phone.p, "/sign-up/", "ann@example.test"); await phone.p.getByRole("button", { name: /^Student builder/ }).waitFor(); await phone.p.waitForTimeout(700); await phone.p.screenshot({ path: "review/tmp/start.png" }); await phone.p.getByRole("button", { name: /^Student builder/ }).click(); await phone.p.getByRole("button", { name: "Open my day" }).click();
   await habit(phone.p, "Morning walk").waitFor(); await expect.poll(() => rows("trackers"), { timeout: 15000 }).toBe(5);
 
   await enter(laptop.p, "/sign-in/", "ann@example.test", "wrong wrong wrong"); await laptop.p.getByText("That email and password do not match.").waitFor();
@@ -30,7 +30,7 @@ it("two devices, offline and back, and a second person who sees none of it", asy
   await laptop.p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await expect.poll(() => habit(laptop.p, "Morning walk").getAttribute("aria-checked"), { timeout: 15000 }).toBe("true");
   await laptop.p.reload(); await expect.poll(() => habit(laptop.p, "Morning walk").getAttribute("aria-checked").catch(() => null), { timeout: 15000 }).toBe("true");
 
-  await enter(other.p, "/sign-up/", "ben@example.test"); await other.p.getByRole("button", { name: /^Blank/ }).click(); await other.p.getByText("No habits").or(other.p.getByText("Nothing planned yet")).first().waitFor(); expect(await other.p.getByText("Morning walk").count()).toBe(0);
+  await enter(other.p, "/sign-up/", "ben@example.test"); await other.p.getByRole("button", { name: /^Blank/ }).click(); await other.p.getByRole("button", { name: "Open my day" }).click(); await other.p.getByText("No habits").or(other.p.getByText("Nothing planned yet")).first().waitFor(); expect(await other.p.getByText("Morning walk").count()).toBe(0);
   await other.p.fill("#add-three", "Only Ben sees this"); await other.p.keyboard.press("Enter"); await expect.poll(() => rows("tasks"), { timeout: 15000 }).toBe(1); await laptop.p.reload(); await habit(laptop.p, "Morning walk").waitFor(); await laptop.p.waitForTimeout(800); expect(await laptop.p.getByText("Only Ben sees this").count()).toBe(0);
   const stored = await other.p.evaluate(async () => { const s = JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.includes("auth-token"))!)!); const r = await fetch("http://127.0.0.1:54329/rest/v1/entries", { headers: { authorization: "Bearer " + s.access_token } }); return r.json(); }); expect(stored).toEqual([]);
 

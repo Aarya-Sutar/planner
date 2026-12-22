@@ -2,7 +2,7 @@
 import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from "react";
 import type { Day } from "@/lib/day";
 import type { New, Row, Tracker } from "@/lib/schema";
-export type Target = { t: "add"; text?: string } | { t: "task"; row?: Row<"tasks">; draft?: New<"tasks"> } | { t: "event"; row?: Row<"events">; day?: Day; draft?: New<"events"> } | { t: "habit"; row?: Tracker; draft?: New<"trackers"> };
+export type Target = { t: "add"; text?: string } | { t: "task"; row?: Row<"tasks">; draft?: New<"tasks"> } | { t: "event"; row?: Row<"events">; day?: Day; draft?: New<"events"> } | { t: "habit"; row?: Tracker; draft?: New<"trackers"> } | { t: "log"; row: Tracker } | { t: "page"; row?: Row<"pages"> };
 const Ctx = createContext<(x: Target) => void>(() => {}), Sheets = lazy(() => import("./sheets"));
 /** Opens any edit sheet from anywhere. The sheets load the first time one is asked for. */
 export const useEditor = () => useContext(Ctx);

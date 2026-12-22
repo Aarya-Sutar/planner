@@ -18,7 +18,9 @@ Each day adds a ring to a tree trunk. The app is the bench around it: chalk-line
 | `--act` | `#ff7a59` | same | The one next action, and "now" on the ruler. Nothing else |
 | `--slab` | `#11142e` | `#262b57` | The solid dark tile and quiet strong buttons |
 
-Areas: health `#08775a`, focus `#2a5fd0`, reading `#f3b32b`, journal `#a82a75`, tasks `#3f4569`, money `#c4441f`. Solid, never tinted down to pastel. An area's colour means that area everywhere: plank, chart, ring. `TODO`: confirm these six.
+Areas: health `#08775a`, focus `#2a5fd0`, reading `#f3b32b`, journal `#a82a75`, tasks `#3f4569`, money `#c4441f`. Solid, never tinted down to pastel. An area's colour means that area everywhere: plank, chart, ring. A person may give one habit another of the six. `TODO`: confirm these six.
+
+The wall comes in four colours, set by `data-accent` in `tokens.css`: blue (default), pine, plum, ink. Only the room and links change.
 
 Colour never carries meaning alone. A missed day is a low grey mark, never red.
 
@@ -31,7 +33,7 @@ Mona Sans, one file, open licence (`scripts/font.py` trims it).
 
 ## Shape and space
 
-Radii 10 (controls), 18 (tiles), 28 (the room and sheets). No shadows on tiles; the ring is the only thing that casts one. Tiles differ in size, colour and form on purpose. Grid: 12 columns on a laptop, 2 on a phone, with separate saved layouts.
+Radii 10 (controls), 18 (tiles), 28 (the room and sheets). No shadows on tiles; the ring is the only thing that casts one. Tiles differ in size, colour and form on purpose. Grid: 12 columns on a laptop, 2 on a phone, with separate saved layouts. Compact tightens gaps and padding only; type and 44 px targets stay.
 
 ## Pieces
 
@@ -44,6 +46,8 @@ Radii 10 (controls), 18 (tiles), 28 (the room and sheets). No shadows on tiles; 
 - **Graphs**: columns for amounts, a line only for things you measure (weight, marks). One axis, one hue per area, a readout above that follows the finger or arrow keys. An empty week is a gap, never a zero in red.
 - **Year grid**: one square a day, 53 weeks on a laptop and 26 on a phone.
 - **Reading pile**: books as spines, thicker when longer.
+- **Arranging**: every tile gets a dashed edge, the picked one a solid room-coloured edge with a corner to pull. A copy follows the pointer and the hole moves. One bar holds everything a drag can do.
+- **Builder**: three steps, What, How, When, with the habit drawn at the top as it will look.
 - **Weekly review**: three full-screen steps on the blue room.
 
 ## Motion

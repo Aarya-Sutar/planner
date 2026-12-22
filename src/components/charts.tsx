@@ -1,9 +1,8 @@
 "use client";
 /* Our own charts. Each one draws once, then follows a finger, the mouse or the arrow keys, and says the same thing in words. */
 import { useEffect, useRef, useState } from "react";
-import { daysBetween, type Day } from "@/lib/day";
-const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-export const short = (d: Day) => `${Number(d.slice(8))} ${MON[Number(d.slice(5, 7)) - 1]}`; export const monthName = (d: Day) => MON[Number(d.slice(5, 7)) - 1];
+import { daysBetween, short, type Day } from "@/lib/day";
+export { monthName, short } from "@/lib/day";
 export function useWidth() { const ref = useRef<HTMLDivElement>(null), [w, set] = useState(0); useEffect(() => { const o = new ResizeObserver(([e]) => set(e.contentRect.width)); o.observe(ref.current!); return () => o.disconnect(); }, []); return [ref, w] as const; }
 /** An invisible slider over the picture: it gives the chart a keyboard, a touch target and a spoken value. */
 export function Scrub({ n, at, set, name, say, pick }: { n: number; at: number; set: (i: number | null) => void; name: string; say: string; pick: (x: number, y: number) => number }) {

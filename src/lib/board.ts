@@ -5,7 +5,7 @@ import { safeToSpend, type SafeToSpend } from "./money";
 import { nextThings, type Next } from "./next";
 import { occurrences } from "./repeat";
 import type { Entry, Row, Tracker } from "./schema";
-import { dueToday, group, measure, overall, scheduledOn, scored, standing, type Standing } from "./trackers";
+import { dueToday, group, measure, overall, scheduledOn, scored, standing, toneOf, type Standing } from "./trackers";
 export interface Data { trackers: Tracker[]; entries: Entry[]; tasks: Row<"tasks">[]; events: Row<"events">[]; focus_sessions: Row<"focus_sessions">[]; transactions: Row<"transactions">[]; bills: Row<"bills">[]; day_closes: Row<"day_closes">[] }
 export interface Habit { tracker: Tracker; days: Map<Day, Entry[]>; today: Entry[]; kept: boolean; tiny: boolean; level: number; standing: Standing }
 export interface Board { habits: Habit[]; three: Row<"tasks">[]; events: Row<"events">[]; planned: Row<"tasks">[]; away: number; next: Next[]; acts: Act[]; history: Past[]; done: number; due: number; score: number; streak: number; money: SafeToSpend | null; spent: number; bills: number; closed: Row<"day_closes"> | null; mood: number | null; dayNumber: number }
@@ -25,7 +25,7 @@ export function habitBoard(trackers: Tracker[], entries: Entry[], day: Day, week
 }
 export function buildBoard(d: Data, day: Day, min: number, clock: Clock, profile: Row<"profiles">): Board {
   const habits = habitBoard(d.trackers, d.entries, day, profile.week_start), due = habits.filter(h => dueToday(h.tracker, h.days, day, profile.week_start) && scored(h.tracker) && h.tracker.direction === "at_least");
-  const three = d.tasks.filter(t => t.top_day === day).sort(place).slice(0, 3), events = occurrences(d.events, day, day), planned = d.tasks.filter(t => t.day === day && t.start_min != null && !t.parent_id).sort((a, b) => a.start_min! - b.start_min!), area = new Map(d.trackers.map(t => [t.id, t.area]));
+  const three = d.tasks.filter(t => t.top_day === day).sort(place).slice(0, 3), events = occurrences(d.events, day, day), planned = d.tasks.filter(t => t.day === day && t.start_min != null && !t.parent_id).sort((a, b) => a.start_min! - b.start_min!), area = new Map(d.trackers.map(t => [t.id, toneOf(t)]));
   const actsOf = (e: Entry[], t: Row<"tasks">[], f: Row<"focus_sessions">[]): Act[] => [
     ...e.filter(x => x.value > 0 && area.has(x.tracker_id)).map(x => { const end = x.minute ?? 720; return { key: x.id, start: end - (x.minutes ?? 10), end, area: area.get(x.tracker_id)!, size: x.tiny ? 0.5 : 1 }; }),
     ...t.map(x => { const end = x.done_at ? localNow(new Date(x.done_at), clock).min : 720; return { key: x.id, start: end - (x.estimate_min ?? 10), end, area: x.area, size: 1 }; }),

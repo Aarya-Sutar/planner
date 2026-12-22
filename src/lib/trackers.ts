@@ -1,6 +1,6 @@
 /* The tracker engine: is it due, was it kept, how consistent, how long a streak. Pure functions, no dates from the system clock. */
 import { addDays, daysBetween, weekStart, weekday, type Day } from "./day";
-import type { Entry, Tracker } from "./schema";
+import { AREA_KEYS, type AreaName, type Entry, type Tracker } from "./schema";
 
 const M = 0.5 ** (1 / 13);            // a perfect daily habit reaches about 80% in a month
 const RESTS = 2, REST_WINDOW = 30;    // two rest days per 30 days, used automatically
@@ -9,6 +9,10 @@ export interface Slot { day: Day; value: number; state: State }
 type E = Pick<Entry, "day" | "value" | "tiny" | "part">;
 const sum = (e: E[]) => e.reduce((a, x) => a + x.value, 0);
 
+/** The dye a tracker uses: the one picked for it, or its area's. */
+export const toneOf = (t: Pick<Tracker, "accent" | "area">): AreaName => (AREA_KEYS.includes(t.accent as AreaName) ? (t.accent as AreaName) : t.area);
+/** Kinds where a day holds one reading, such as a weight, rather than an amount that adds up. */
+export const reading = (t: Pick<Tracker, "kind">) => t.kind === "number" || t.kind === "rating" || t.kind === "score";
 export const scored = (t: Tracker) => t.direction !== "record" && t.schedule.type !== "any";
 export const byWeek = (t: Tracker) => t.schedule.type === "perWeek" || t.schedule.type === "week";
 export function scheduledOn(t: Tracker, d: Day): boolean {

@@ -8,14 +8,17 @@ import { realNow, useRows, useSession } from "@/lib/session";
 import { byPlace, toggleTask } from "@/lib/tasks";
 import { Finder } from "./add";
 import { useToday } from "./board";
+import { Builder } from "./builder";
 import type { Target } from "./editor";
 import { AREAS, Area, DayPick, Field, fromTime, number, Pick, Seg, Text, Toggle, toTime } from "./form";
 import { Check, Icon } from "./icons";
+import { LogForm } from "./log";
+import { PageForm } from "./pageform";
 import { Sheet, useToast } from "./ui";
 export default function Sheets({ target: x, n, open, onClose }: { target: Target; n: number; open: boolean; onClose: () => void }) {
   if (x.t === "add") return <Sheet open={open} onClose={onClose} title="Add or find" bare className="finder"><Finder key={n} text={x.text} onClose={onClose} /></Sheet>;
-  const title = x.t === "task" ? (x.row ? "Task" : "New task") : x.t === "event" ? (x.row ? "Event" : "New event") : x.row ? "Edit this habit" : "New habit";
-  return <Sheet open={open} onClose={onClose} title={title}>{x.t === "task" ? <TaskForm key={n} row={x.row} draft={x.draft} done={onClose} /> : x.t === "event" ? <EventForm key={n} row={x.row} on={x.day} draft={x.draft} done={onClose} /> : <HabitForm key={n} row={x.row} draft={x.draft} done={onClose} />}</Sheet>;
+  const title = x.t === "task" ? (x.row ? "Task" : "New task") : x.t === "event" ? (x.row ? "Event" : "New event") : x.t === "log" ? x.row.name : x.t === "page" ? (x.row ? x.row.title : "New page") : x.row ? x.row.name : "Something to track";
+  return <Sheet open={open} onClose={onClose} title={title}>{x.t === "task" ? <TaskForm key={n} row={x.row} draft={x.draft} done={onClose} /> : x.t === "event" ? <EventForm key={n} row={x.row} on={x.day} draft={x.draft} done={onClose} /> : x.t === "log" ? <LogForm key={n} row={x.row} done={onClose} /> : x.t === "page" ? <PageForm key={n} row={x.row} done={onClose} /> : <Builder key={n} row={x.row} draft={x.draft} done={onClose} />}</Sheet>;
 }
 type Rep = "" | "DAILY" | "WEEKDAYS" | "WEEKLY" | "2WEEKLY" | "MONTHLY" | "YEARLY";
 /** Turns a rule into a plain choice and back. */
@@ -64,30 +67,5 @@ function TaskForm({ row, draft, done }: { row?: Row<"tasks">; draft?: New<"tasks
       <div className="addrow"><input className="input" aria-label="Add a step" placeholder="Add a step" value={sub} maxLength={200} onChange={e => setSub(e.target.value)} onKeyDown={e => { if (e.key === "Enter") { e.preventDefault(); addSub(); } }} /><button type="button" className="btn solid" disabled={!sub.trim()} onClick={addSub}>Add</button></div></fieldset>
     <Repeat value={repeat} set={setRepeat} day={day || due || t.day} /><Pick label="Area" value={area} set={setArea} options={AREAS} /><Area label="Notes" value={notes} set={setNotes} />
     <div className="formend"><button className="btn act">{row ? "Save" : "Add it"}</button>{row && <button type="button" className="btn plain" onClick={async () => { const undo = await store.remove("tasks", row.id, ...subs.map(s => s.id)); done(); say(`${row.title} removed.`, undo); }}>Remove</button>}</div></form>;
-}
-type How = "tick" | "duration" | "count" | "ticks" | "number"; type When = "daily" | "weekdays" | "perWeek" | "week" | "any";
-/** What, how it is measured, and when. The full builder with colours and bands comes later. */
-function HabitForm({ row, draft, done }: { row?: Tracker; draft?: New<"trackers">; done: () => void }) {
-  const { store } = useSession(), t = useToday(), say = useToast(), f = { ...row, ...draft }, s0 = f.schedule ?? { type: "daily" as const };
-  const [name, setName] = useState(f.name ?? ""), [area, setArea] = useState<AreaName>(f.area ?? "health"), [kind, setKind] = useState<How>((["duration", "count", "ticks", "number"].includes(f.kind ?? "") ? f.kind : "tick") as How), [goal, setGoal] = useState(f.goal != null && f.kind !== "tick" ? String(f.goal) : ""), [unit, setUnit] = useState(f.unit ?? ""), [tiny, setTiny] = useState(f.tiny_goal != null ? String(f.tiny_goal) : (f.tiny_label ?? "")), [label, setLabel] = useState(f.kind === "tick" || f.kind === "choice" ? (f.goal_label ?? "") : ""), [parts, setParts] = useState((f.parts ?? []).join(", ")), [when, setWhen] = useState<When>(s0.type), [days, setDays] = useState(s0.type === "weekdays" ? s0.days : [1, 3, 5]), [n, setN] = useState(s0.type === "perWeek" ? String(s0.n) : "3"), [cue, setCue] = useState(f.cue ?? ""), [most, setMost] = useState(f.direction === "at_most"), [error, fail] = useState("");
-  const counted = kind === "duration" || kind === "count", record = f.direction === "record" || kind === "number";
-  const save = async (e: React.FormEvent) => {
-    e.preventDefault(); const g = number(goal), small = number(tiny); if (!name.trim()) return fail("Give it a name."); if (counted && !record && !g) return fail("Say how much counts as done."); if (when === "weekdays" && !days.length) return fail("Pick at least one day."); const p2 = parts.split(",").map(x => x.trim()).filter(Boolean); if (kind === "ticks" && p2.length < 2) return fail("Write at least two parts, with a comma between them.");
-    const u = kind === "duration" ? "min" : unit.trim(), amount = (v: number) => (kind === "duration" && v >= 60 ? `${Math.floor(v / 60)} h${v % 60 ? ` ${v % 60} min` : ""}` : `${v} ${u}`.trim()), keep = row && row.kind === "choice" && kind === "tick";
-    const p: New<"trackers"> = { name: name.trim(), area, kind: keep ? "choice" : kind, unit: u, parts: kind === "ticks" ? p2 : keep ? row.parts : [], cue: cue.trim(), schedule: record ? (f.schedule ?? { type: "any" }) : when === "weekdays" ? { type: "weekdays", days } : when === "perWeek" ? { type: "perWeek", n: Math.min(7, Math.max(1, Number(n) || 3)) } : { type: when },
-      goal: record ? null : counted ? g : 1, goal_label: record ? "" : counted ? (most ? `At most ${amount(g!)}` : amount(g!)) : kind === "ticks" ? p2.join(" and ") : label.trim(), tiny_goal: counted && !most ? small : null, tiny_label: most || record ? "" : counted ? (small ? amount(small) : "") : kind === "tick" ? tiny.trim() : "", direction: record ? "record" : most && counted ? "at_most" : "at_least", counts_streak: record || most ? false : (row?.counts_streak ?? true), minutes: kind === "duration" && g ? Math.min(g, 180) : (row?.minutes ?? 15) };
-    const undo = await saveUndo(store, "trackers", row ? { ...p, id: row.id } : { ...p, started_on: t.day, position: Math.max(0, ...t.trackers.map(x => x.position)) + 1 }); done(); say(row ? "Saved." : `${p.name} added.`, undo);
-  };
-  const entries = row ? t.entries.filter(e => e.tracker_id === row.id) : [];
-  const remove = async () => { const w = t.widgets.filter(x => x.tracker_id === row!.id), a = await store.remove("widgets", ...w.map(x => x.id)), b = await store.remove("entries", ...entries.map(x => x.id)), c = await store.remove("trackers", row!.id); done(); say(`${row!.name} and ${entries.length} ${entries.length === 1 ? "entry" : "entries"} removed.`, undoAll(a, b, c)); };
-  return <form className="gap" onSubmit={save}><Text label="What is it" value={name} set={setName} autoFocus={!row} placeholder="Stretch, study, drink water" />{error && <p role="alert">{error}</p>}
-    {!record && <Pick<How> label="How is it measured" value={kind} set={setKind} options={[["tick", "Done or not"], ["duration", "Minutes"], ["count", "A number, like pages"], ["ticks", "Parts, like day and night"]]} />}
-    {(kind === "count" || record) && <Text label="Counted in" value={unit} set={setUnit} placeholder="pages, glasses, km" />}{counted && !record && <div className="pair"><Text label={most ? "At most" : kind === "duration" ? "Goal in minutes" : "Goal"} value={goal} set={setGoal} inputMode="decimal" />{!most && <Text label="Small version" value={tiny} set={setTiny} inputMode="decimal" />}</div>}
-    {kind === "tick" && !record && <div className="pair"><Text label="What counts" value={label} set={setLabel} placeholder="25 min" /><Text label="Small version" value={tiny} set={setTiny} placeholder="5 min" /></div>}{kind === "ticks" && <Text label="Parts" hint="With a comma between them." value={parts} set={setParts} placeholder="Day, Night" />}
-    {!record && !most && kind !== "ticks" && <p className="soft small tight">The small version is for hard days. Doing it still keeps the day.</p>}
-    {!record && <><Pick<When> label="When" value={when} set={setWhen} options={[["daily", "Every day"], ["weekdays", "On chosen days"], ["perWeek", "Some times a week"], ["week", "Added up over a week"]]} />{when === "weekdays" && <DayPick value={days} set={setDays} />}{when === "perWeek" && <Seg label="Times a week" shown value={n} set={setN} options={["1", "2", "3", "4", "5", "6"].map(x => [x, x] as const)} />}
-      <Text label="After what" hint="A thing you already do. After class ends, after dinner." value={cue} set={setCue} />{counted && <Toggle label="This is something to keep low" on={most} set={setMost} />}</>}
-    <Pick label="Area" value={area} set={setArea} options={AREAS} /><div className="formend"><button className="btn act">{row ? "Save" : "Add it"}</button>{row && <button type="button" className="btn plain" onClick={async () => { const undo = await saveUndo(store, "trackers", { id: row.id, hidden: !row.hidden }); done(); say(row.hidden ? `${row.name} is back.` : `${row.name} is hidden. Nothing was deleted.`, undo); }}>{row.hidden ? "Show it again" : "Hide it"}</button>}</div>
-    {row && <details className="more"><summary>Remove it for good</summary><p className="soft">This removes {row.name} and its {entries.length} {entries.length === 1 ? "entry" : "entries"}. Hiding keeps them.</p><button type="button" className="btn plain" onClick={remove}>Remove {row.name}</button></details>}</form>;
 }
 export const timeRange = (a: number, b: number) => `${time(a)} to ${time(b)}`;

@@ -9,6 +9,27 @@ const P: Record<string, React.ReactNode> = {
   reading: <path d="M12 6.500C9.500 4.700 6.500 4.500 3.500 5v13c3-.5 6-.3 8.500 1.500 2.500-1.800 5.500-2 8.500-1.500V5c-3-.5-6-.3-8.500 1.500zM12 6.500v13" />,
   journal: <path d="M5 20l1-4.500L16.500 5l3 3L9 18.500zM14 7.500l3 3" />,
   insights: <path d="M4 18l5-6 4 3 7-9M4 21h16" />,
+  heart: <path d="M12 20S4 15.200 4 9.300A4.300 4.300 0 0 1 12 7a4.300 4.300 0 0 1 8 2.300C20 15.200 12 20 12 20z" />,
+  weight: <path d="M3 12h18M6 7.500v9M9 6v12M15 6v12M18 7.500v9" />,
+  drop: <path d="M12 3.500S5.500 10.500 5.500 15a6.500 6.500 0 0 0 13 0C18.500 10.500 12 3.500 12 3.500z" />,
+  moon: <path d="M19.500 14.500A8 8 0 0 1 9.500 4.500a8 8 0 1 0 10 10z" />,
+  sun: <><circle cx="12" cy="12" r="4" /><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600l1.500 1.500M16.900 16.900l1.500 1.500M5.600 18.400l1.500-1.500M16.900 7.100l1.500-1.500" /></>,
+  leaf: <path d="M5 19C4 10 9 4.500 19.500 4.500 20 15 14.500 20 7.500 17.500M5 19l8-8.500" />,
+  food: <path d="M7 3.500v6M4.500 3.500V8a2.500 2.500 0 0 0 5 0V3.500M7 10.500v10M16.500 20.500v-17c-2 1.500-3 4-3 7.500h3" />,
+  music: <><circle cx="7" cy="17.500" r="2.500" /><circle cx="17" cy="15.500" r="2.500" /><path d="M9.500 17.500V6l10-2v11.500" /></>,
+  code: <path d="M8.500 7L3.500 12l5 5M15.500 7l5 5-5 5" />,
+  cap: <path d="M2.500 9.500L12 5l9.500 4.500L12 14zM6.500 11.500v4.500c3 2.500 8 2.500 11 0v-4.500" />,
+  people: <><circle cx="9" cy="8.500" r="3" /><path d="M3 19.500c0-3.500 2.500-5.500 6-5.500s6 2 6 5.500M15.500 5.700a3 3 0 0 1 0 5.600M17.500 14.300c2.200.700 3.500 2.500 3.500 5.200" /></>,
+  home: <path d="M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z" />,
+  flag: <path d="M5.500 21V4h13l-3 4.500 3 4.500h-13" />,
+  camera: <><path d="M3.500 7.500H8l1.500-2.500h5L16 7.500h4.500v12h-17z" /><circle cx="12" cy="13" r="3.500" /></>,
+  hide: <path d="M4 4l16 16M9.500 5.800A9.500 9.500 0 0 1 21 12a13 13 0 0 1-3 3.600M6.500 7.500A12.500 12.500 0 0 0 3 12a9.700 9.700 0 0 0 13 5.700M10 10a2.800 2.800 0 0 0 4 4" />,
+  show: <><path d="M3 12c2-4 5-6 9-6s7 2 9 6c-2 4-5 6-9 6s-7-2-9-6z" /><circle cx="12" cy="12" r="2.800" /></>,
+  narrower: <path d="M3 12h6M6 9l3 3-3 3M21 12h-6M18 9l-3 3 3 3M12 4v16" />,
+  wider: <path d="M10 12H3M6 9l-3 3 3 3M14 12h7M18 9l3 3-3 3" />,
+  shorter: <path d="M12 3v6M9 6l3 3 3-3M12 21v-6M9 18l3-3 3 3M4 12h16" />,
+  taller: <path d="M12 10V3M9 6l3-3 3 3M12 14v7M9 18l3 3 3-3" />,
+  arrange: <path d="M4 4h9v7H4zM16 4h4v7h-4zM4 14h5v6H4zM12 14h8v6h-8z" />,
   plus: <path d="M12 5v14M5 12h14" />,
   left: <path d="M14.500 5.500L8 12l6.500 6.500" />,
   right: <path d="M9.500 5.500L16 12l-6.500 6.500" />,
@@ -22,3 +43,5 @@ const P: Record<string, React.ReactNode> = {
 };
 export const Icon = ({ name, size = 22 }: { name: string; size?: number }) => <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{P[name] ?? P.page}</svg>;
 export const Check = () => <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 8.500l3.300 3.200L13 4.800" /></svg>;
+/** The ones a person can pick, with the words a screen reader says. */
+export const PICKS: [string, string][] = [["today", "Ring"], ["calendar", "Calendar"], ["habits", "Bars"], ["health", "Pulse"], ["heart", "Heart"], ["weight", "Weights"], ["drop", "Drop"], ["moon", "Moon"], ["sun", "Sun"], ["leaf", "Leaf"], ["food", "Fork and knife"], ["focus", "Timer"], ["cap", "Cap"], ["code", "Code"], ["reading", "Book"], ["journal", "Pencil"], ["insights", "Graph"], ["money", "Wallet"], ["music", "Music"], ["camera", "Camera"], ["people", "People"], ["home", "House"], ["flag", "Flag"], ["star", "Star"], ["page", "Page"]];

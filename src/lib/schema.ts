@@ -4,7 +4,8 @@ const id = z.string(), day = z.string().check(z.regex(/^\d{4}-\d{2}-\d{2}$/)), a
 const base = { id, user_id: id, created_at: at, updated_at: at, edited_at: at, deleted_at: z.nullable(at) };
 const t = <S extends core.$ZodShape>(s: S) => z.object({ ...base, ...s });
 
-export const Area = z.enum(["health", "focus", "reading", "journal", "money", "tasks"]);
+export const AREA_KEYS = ["health", "focus", "reading", "journal", "money", "tasks"] as const;
+export const Area = z.enum(AREA_KEYS);
 export const Schedule = z.discriminatedUnion("type", [
   z.object({ type: z.literal("daily") }),
   z.object({ type: z.literal("weekdays"), days: z.array(int.check(z.minimum(1), z.maximum(7))).check(z.minLength(1)) }),
