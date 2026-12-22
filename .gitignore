@@ -1,0 +1,11 @@
+node_modules/
+.tools/node_modules/
+.env*
+!.env.example
+presets/personal/
+assets-src/
+.hallmark/
+.wrangler/
+out/
+.next/
+review/tmp/

@@ -1,0 +1,9 @@
+// node .tools/record.mjs <a|b|c> <desktop|phone> : steps the page frame by frame at 30 fps and writes review/<study>-<size>.mp4 plus one contact sheet
+import { chromium } from "playwright"; import { spawn, execFileSync } from "node:child_process";
+const [k, size] = process.argv.slice(2), ph = size === "phone", n = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k], [w, h] = ph ? [390, 844] : [1440, 900];
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await b.newPage({ viewport: { width: w, height: h }, isMobile: ph, hasTouch: ph });
+await p.goto(`file:///${process.cwd().replaceAll("\\", "/")}/studies/${n}.html?capture`); await p.waitForFunction("window.__ready"); await p.evaluate(() => { for (let i = 0; i < 80; i++) __step(25); });
+const out = `review/${n}-${size}.mp4`, ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", ph ? "scale=390:844" : "scale=1200:750", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
+const run = async (s, x = 1) => { for (let i = 0; i < s * 30 / x; i++) { await p.evaluate(ms => { const q = Math.max(1, Math.round(ms / 17)); for (let j = 0; j < q; j++) __step(ms / q); }, 1000 / 30 * x); ff.stdin.write(await p.screenshot({ type: "jpeg", quality: 88 })); } }, click = s => p.evaluate(s => document.querySelector(s).click(), s);
+await run(.4); await click("[data-id=gym] .tick"); await run(1.5); await click("[data-id=read] .small-btn"); await run(1.2); await click("#start"); await run(1.6); await click("#fast"); await run(25, 12); await click("#fast"); await click("#end"); await run(1.6); await p.evaluate(() => play()); await run(5.4); await click("#back"); await run(1);
+ff.stdin.end(); await new Promise(r => ff.on("close", r)); console.log(out); process.exit(0);

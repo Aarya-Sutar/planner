@@ -1,0 +1,9 @@
+// node .tools/soak.mjs <a|b|c> : one page, enters and leaves focus and closes the day several times; reports crashes and memory
+import { chromium } from "playwright"; const k = process.argv[2], n = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k];
+const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-precise-memory-info"] }); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
+p.on("crash", () => { console.log(k, "CRASH"); process.exit(1); }); p.on("pageerror", e => console.log(k, "ERR", e.message)); p.on("console", m => /error|warning/.test(m.type()) && console.log(k, m.type(), m.text().slice(0, 200)));
+await p.goto(`file:///${process.cwd().replaceAll("\\", "/")}/studies/${n}.html`); await p.waitForFunction("window.__ready", null, { timeout: 8000 }); const mem = () => p.evaluate(() => Math.round(performance.memory.usedJSHeapSize / 1e5) / 10); const m0 = await mem(); let worst = 0;
+await p.evaluate(() => { window.__g = []; let l = performance.now(); const f = t => { __g.push(t - l); l = t; requestAnimationFrame(f); }; requestAnimationFrame(f); });
+for (let i = 0; i < 4; i++) { await p.focus("#start"); await p.keyboard.press("Enter"); await p.waitForTimeout(1300); await p.keyboard.press("Escape"); await p.waitForTimeout(1200); const f = await p.evaluate(() => document.activeElement.id); if (f !== "start") console.log(k, "focus went to", f || "body"); }
+await p.evaluate(() => play()); await p.waitForTimeout(4500); await p.click("#back"); await p.waitForTimeout(900);
+const g = (await p.evaluate(() => __g.slice(3))).sort((a, b) => a - b), q = x => g[Math.floor(g.length * x)].toFixed(1); console.log(k, "ok, heap", m0, "to", await mem(), "MB; frame gaps median", q(.5), "95%", q(.95), "worst", q(.999), "ms over", g.length, "frames"); process.exit(0);
