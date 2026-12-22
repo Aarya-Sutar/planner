@@ -1,0 +1,13 @@
+{ "key": "student-builder", "name": "Student builder", "about": "Classes, gym, reading, focus and money, for someone who studies and builds things.",
+  "trackers": [
+    { "key": "walk", "name": "Morning walk", "kind": "tick", "area": "health", "schedule": { "type": "daily" }, "goal_label": "25 min", "tiny_label": "10 min", "minutes": 25 },
+    { "key": "speak", "name": "Speaking practice", "kind": "duration", "unit": "min", "area": "focus", "schedule": { "type": "daily" }, "goal": 10, "goal_label": "10 min", "tiny_goal": 2, "tiny_label": "2 min", "minutes": 10 },
+    { "key": "gym", "name": "Gym", "kind": "tick", "area": "health", "schedule": { "type": "perWeek", "n": 5 }, "goal_label": "55 min", "tiny_label": "10 min", "minutes": 55 },
+    { "key": "read", "name": "Read", "kind": "count", "unit": "pages", "area": "reading", "schedule": { "type": "daily" }, "goal": 20, "goal_label": "20 pages", "tiny_goal": 5, "tiny_label": "5 pages", "minutes": 30 },
+    { "key": "journal", "name": "Journal", "kind": "tick", "area": "journal", "schedule": { "type": "daily" }, "goal_label": "One prompt", "tiny_label": "one line", "minutes": 10 }
+  ],
+  "routines": [{ "name": "Push" }, { "name": "Pull" }, { "name": "Legs" }],
+  "today": [
+    { "type": "habits", "laptop": { "w": 7, "h": 4 }, "phone": { "w": 2, "h": 4 } }, { "type": "three", "laptop": { "w": 5, "h": 4 }, "phone": { "w": 2, "h": 3 } },
+    { "type": "money", "laptop": { "w": 4, "h": 3 }, "phone": { "w": 2, "h": 2 } }, { "type": "reading", "laptop": { "w": 3, "h": 3 }, "phone": { "w": 2, "h": 2 } }, { "type": "evening", "laptop": { "w": 5, "h": 3 }, "phone": { "w": 2, "h": 2 } }
+  ] }

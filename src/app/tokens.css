@@ -1,0 +1,15 @@
+/* The palette comes from a joiner's bench: chalk-line blue, pencil-lead ink, a coral carpenter's pencil, and dyes that take on wood. */
+:root{
+  color-scheme:light;
+  --room:#2438c8;--room-deep:#121a66;--room-line:#5266e6;--room-soft:#c8d0ff;--room-well:#1a2aa3;--room-block:#4a5fe6;--on-room:#fff;
+  --page:#e6e9f3;--tile:#fbfcff;--sunk:#d8dcea;--ink:#11142e;--muted:#4d5371;--line:#cfd4e4;--line-strong:#7d84a3;
+  --act:#ff7a59;--act-hover:#ff9074;--on-act:#1c0d08;--slab:#11142e;--on-slab:#fff;--slab-soft:#b4bada;--link:#2438c8;
+  --health:#08775a;--on-health:#fff;--focus:#2a5fd0;--on-focus:#fff;--reading:#f3b32b;--on-reading:#1d1503;--reading-mark:#b57a00;--journal:#a82a75;--on-journal:#fff;--tasks:#3f4569;--on-tasks:#fff;--money:#c4441f;--on-money:#fff;
+  --r1:10px;--r2:18px;--r3:28px;--out:cubic-bezier(.23,1,.32,1);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--room:#2235bd;--page:#0d0f22;--tile:#181b38;--sunk:#252949;--ink:#eef0ff;--muted:#a9afd2;--line:#2b3056;--line-strong:#7077a6;--slab:#262b57;--slab-soft:#b9c0e8;--link:#aab6ff;--health:#0a7f61;--tasks:#565e8c;--reading-mark:var(--reading)}}
+:root[data-theme=dark]{color-scheme:dark;--room:#2235bd;--page:#0d0f22;--tile:#181b38;--sunk:#252949;--ink:#eef0ff;--muted:#a9afd2;--line:#2b3056;--line-strong:#7077a6;--slab:#262b57;--slab-soft:#b9c0e8;--link:#aab6ff;--health:#0a7f61;--tasks:#565e8c;--reading-mark:var(--reading)}
+@theme inline{
+  --color-room:var(--room);--color-page:var(--page);--color-tile:var(--tile);--color-ink:var(--ink);--color-muted:var(--muted);--color-line:var(--line);--color-act:var(--act);--color-link:var(--link);
+  --font-sans:"Mona",system-ui,sans-serif;--radius-1:var(--r1);--radius-2:var(--r2);--radius-3:var(--r3);
+}

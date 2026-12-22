@@ -9,3 +9,7 @@ assets-src/
 out/
 .next/
 review/tmp/
+
+*.tsbuildinfo
+next-env.d.ts
+test-results/

@@ -1,63 +1,61 @@
 # Progress
 
-Read this file and `DECISIONS.md`.
+Read this file, `DECISIONS.md` and `design.md`.
 
 ## Where things stand
 
-The owner saw the first three studies and turned them all down. Growth rings was the closest: keep the ring clock but much smaller, and make the whole page better designed. `studies/d-growth-rings-2.html` is that second pass and is waiting for the owner's yes. Do not start Phase 2 before it.
+Phase 2, the foundation, is built and committed locally. Nothing is pushed or deployed. It runs with sample data now. Real accounts wait for the owner to do `SETUP.md`.
 
-## Done in Phase 1
+## What exists
 
-**Second pass (current):** the ring is a small emblem in a green panel. The next thing to do leads, a strip shows the whole day, and each habit shows its last two weeks. In focus the panel grows to fill the screen and the ring becomes a small timer. It reuses the ring from `a.js`.
+| Part | Where |
+| --- | --- |
+| Days, streaks, scores, money, timer, next thing | `src/lib/` (`day`, `trackers`, `money`, `timer`, `next`, `board`) |
+| Every table, once | `src/lib/schema.ts`, matched to `supabase/migrations/` by a test |
+| Offline store and sync | `src/lib/store.ts`, `remote.ts`, `session.tsx` |
+| The ring | `src/living/stage.ts`, placed by `RingSlot` in `src/components/living.tsx` |
+| Today, focus, closing the day, shell, accounts | `src/components/` |
+| Widgets | `src/widgets/registry.tsx` |
+| Presets and sample data | `src/presets/` |
 
-**First pass (turned down, kept for reference):** three motion studies, one self-contained HTML file each. Same Today screen, same labelled sample data, phone and desktop.
+## Run it
 
-| Study | File | Ticking | Focus | Closing the day |
-| --- | --- | --- | --- | --- |
-| A, Growth rings | `studies/a-growth-rings.html` | Moss leaves the button and settles on today's ring at that hour | The trunk fills the screen and the ring dyes in as minutes pass | Bark closes over the ring, light runs through all the days |
-| B, Instrument | `studies/b-instrument.html` | A ball drops into its half-hour pocket, the needle swings | The dial flips to a minute scale and the needle runs down | A shutter closes, the month's marks appear, the date is stamped |
-| C, Terrain | `studies/c-terrain.html` | A contour lands on the map and the ground rises under it | The camera drops among the hills and one rises with the minutes | The sun sets over the range and the moon comes up on it |
+    npm install
+    npm run build
+    npm run serve          then open http://localhost:4173
 
-`review/` has a clip and a contact sheet of each at both sizes.
+`npm run dev` works too. In the sample, `?now=2026-12-22T17:35` on the address sets the clock.
 
-## Checked
+## Check it
 
-- No sideways scroll at 360, 390, 768, 1366 and 1440 wide. Main controls at least 44 px high at 390.
-- axe finds nothing on Today, focus, the closing dialog and the closed day. axe cannot judge text drawn over the canvas.
-- Keyboard ticking, Escape out of focus and out of the dialog, focus returned to the right button, tap to skip the closing.
-- Reduced motion, no WebGL, and nothing drawn while idle.
-- The second pass passes the same checks; its live run had a median frame gap of 10 ms.
-- First pass: four focus sessions and one closing in a row, live, with no crash. Median gap between frames was 9 ms on an Intel UHD laptop at 1440 by 900, with other heavy programs running.
+    npm test               rules, security rules, sync (about 10 to 30 s)
+    npm run check:app      build first. Access, keyboard, sizes, no WebGL, reduced motion, speed (about 90 s)
+    npm run test:e2e       two people and two devices in Chrome (about 40 s). Removes out/, so build again after
 
-## Not checked
+Run them one at a time. Together they starve this laptop and time out.
 
-- No real phone. The phone results are Chrome emulating one. Try the picked study on a mid-range Android early in Phase 2.
-- No Safari or Firefox. No screen reader run by ear.
-- With no WebGL the space for the picture stays empty. Phase 2 needs a still picture there.
+## Proved in Phase 2
+
+- For all 25 tables: the owner reads a row; a second person and a visitor cannot read, change, delete, forge or adopt it, or hang a child row from it.
+- A tick made offline on a phone-sized browser reached a laptop-sized one after reconnecting, and a second account never saw it.
+- Latest edit wins, the journal keeps both versions, the same tick on two offline devices is one row, and one refused row does not block the rest.
+- axe finds nothing on Today, focus, the closed day and every page. No sideways scroll or cut text from 320 to 1920 px.
+- Two years of data on a throttled phone profile: habits usable in about 2.3 s (middle of five runs, some up to 2.8 s), a tick in about 40 to 100 ms.
+
+## Not proved
+
+- The real Supabase, its email, and password reset end to end.
+- A real phone, Safari, Firefox, a screen reader by ear.
+- A quick tap in the middle of a habit row on a phone lands on "Just 10 min". Watch for this in real use.
 
 ## Next
 
-1. The owner approves the second pass or asks for changes. Record it in `DECISIONS.md`.
-2. Phase 2, as set out in the prompt file.
+1. The owner does `SETUP.md`. Then run the two-person check by hand on the real project.
+2. Phase 3, the daily loop: Today, habits grid, tasks, calendar, quick add, opening and closing the day.
 
-## How to run
+## Traps already hit
 
-Open any file in `studies/` in a browser. To change one, edit `studies/src/` and rebuild:
-
-    node scripts/build-studies.mjs        (or add a, b, c or d for one)
-
-`studies/src/core.js` is shared: data, clock, springs, focus, closing. `a.js`, `b.js` and `c.js` draw each direction. `d.js` has its own page and is joined after `a.js`.
-
-Checks need `npm install` inside `.tools` once, Chrome, and ffmpeg for recording. The scripts hold this folder's full path.
-
-    node .tools/check.mjs d               behaviour, access, layout
-    node .tools/soak.mjs d                live run, crashes and frame gaps
-    node .tools/record.mjs d phone        clip into review/ (or desktop)
-
-Run the checks one study at a time. Running all three together can time out on this laptop.
-
-## Two traps already hit
-
-- Never let two animation loops run. Drawing can call `wake()`, so `loop()` checks before it asks for a frame. Without that the tab dies in seconds.
-- A frame's timestamp can be older than the moment the clock woke. `loop()` clamps the step at zero, or the springs explode.
-- Stepped captures (`?capture`) hide both. Always run `soak.mjs` too.
+- Never let two animation loops run, and clamp a frame's time step at zero. See `loop` in `stage.ts`.
+- React's strict mode mounts twice in development. The canvas is made inside the effect, because a disposed one cannot be used again.
+- `npm run test:e2e` builds a copy that points at the test database. It deletes `out/` so that copy can never be published.
+- Phase 1 studies live in `studies/`, with their own tools in `.tools/`.

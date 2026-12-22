@@ -1,0 +1,8 @@
+{ "key": "simple", "name": "Simple", "about": "Today, tasks and three small habits. Add the rest when you want it.",
+  "trackers": [
+    { "key": "move", "name": "Move", "kind": "tick", "area": "health", "schedule": { "type": "daily" }, "goal_label": "20 min", "tiny_label": "5 min", "minutes": 20 },
+    { "key": "read", "name": "Read", "kind": "count", "unit": "pages", "area": "reading", "schedule": { "type": "daily" }, "goal": 10, "goal_label": "10 pages", "tiny_goal": 2, "tiny_label": "2 pages", "minutes": 15 },
+    { "key": "write", "name": "Write a line", "kind": "tick", "area": "journal", "schedule": { "type": "daily" }, "goal_label": "About today", "minutes": 5 }
+  ],
+  "hidden": ["health", "focus", "money", "reading", "journal", "insights"],
+  "today": [{ "type": "habits", "laptop": { "w": 7, "h": 4 }, "phone": { "w": 2, "h": 4 } }, { "type": "three", "laptop": { "w": 5, "h": 4 }, "phone": { "w": 2, "h": 3 } }, { "type": "evening", "laptop": { "w": 7, "h": 3 }, "phone": { "w": 2, "h": 2 } }] }
