@@ -1,6 +1,7 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "planner", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs", "4174"], "port": 4174 }
+    { "name": "planner", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs", "4174"], "port": 4174 },
+    { "name": "planner-accounts", "runtimeExecutable": "node", "runtimeArgs": ["scripts/serve.mjs", "4173"], "port": 4173 }
   ]
 }

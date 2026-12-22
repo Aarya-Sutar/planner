@@ -11,6 +11,8 @@ const NIL = "00000000-0000-0000-0000-000000000000", START: Cursor = { u: "1970-0
 
 export class Store {
   status: SyncStatus = { state: "local", waiting: 0, refused: 0 };
+  /** True once a full exchange with the server has finished. It stays true, whatever later ones do. */
+  caughtUp = false;
   private rowWatch = new Set<(t: Table, rows?: Row<Table>[]) => void>(); private statusWatch = new Set<() => void>();
   private running: Promise<void> | null = null; private again = false; private timer: ReturnType<typeof setTimeout> | undefined; private fails = 0; private shut = false; private channel: BroadcastChannel | null = null; private stopListening = () => {};
   private constructor(private db: IDBPDatabase, readonly name: string, readonly uid: string, private remote: Remote | null) { this.status.state = remote ? "syncing" : "local"; }
@@ -88,7 +90,7 @@ export class Store {
   }
   private async exchange() {
     this.set({ state: "syncing" }); const why = (await this.push()) ?? (await this.pull()); if (this.shut) return; await this.count();
-    if (!why) { this.fails = 0; this.set({ state: "synced" }); return; }
+    if (!why) { this.fails = 0; this.caughtUp = true; this.set({ state: "synced" }); return; }
     this.set({ state: why === "signin" ? "signin" : "offline" }); if (why === "later") this.soon(Math.min(60000, 2000 * 2 ** this.fails++));
   }
   private async push(): Promise<"later" | "signin" | null> {

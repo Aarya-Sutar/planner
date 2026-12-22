@@ -12,12 +12,13 @@ export const useToday = () => { const t = useContext(Ctx); if (!t) throw Error("
 
 /** Reads the rows once, works out the day once, and tells the ring. Every page and widget uses this. */
 export function BoardProvider({ children, waiting }: { children: React.ReactNode; waiting: (note?: string) => React.ReactNode }) {
-  const { profile, ready, isNew } = useProfile(), { day, min, clock } = useClock(), { mode } = useSession(), sync = useSyncStatus(), { stage } = useLiving();
+  const { profile, ready, isNew } = useProfile(), { day, min, clock } = useClock(), { mode, store } = useSession(), sync = useSyncStatus(), { stage } = useLiving();
   const trackers = useRows("trackers"), entries = useRows("entries"), tasks = useRows("tasks"), events = useRows("events"), focus_sessions = useRows("focus_sessions"), transactions = useRows("transactions"), bills = useRows("bills"), day_closes = useRows("day_closes"), pages = useRows("pages"), widgets = useRows("widgets"), books = useRows("reading_items");
   const board = useMemo(() => trackers && entries && tasks && events && focus_sessions && transactions && bills && day_closes ? buildBoard({ trackers, entries, tasks, events, focus_sessions, transactions, bills, day_closes }, day, min, clock, profile) : null, [trackers, entries, tasks, events, focus_sessions, transactions, bills, day_closes, day, min, clock, profile]);
   useEffect(() => { if (stage && board) { stage.setHistory(board.history); stage.setDay(board.acts, min, board.due ? board.done / board.due : 0, !!board.closed); } }, [stage, board, min]);
   if (!ready || !board || !pages || !widgets || !books) return waiting();
-  // only a finished sync proves that someone is new; before that they may simply be on a new device
-  if (isNew && mode !== "demo") return mode === "own" || sync.state === "synced" ? <Suspense fallback={waiting()}><Start day={day} /></Suspense> : waiting(sync.state === "syncing" ? undefined : "This device needs a connection the first time, to fetch your planner.");
+  // Only a finished sync proves that someone is new; before that they may simply be on a new device.
+  // One is enough: asking for "synced" right now would take the questions away each time a later sync starts.
+  if (isNew && mode !== "demo") return mode === "own" || store.caughtUp ? <Suspense fallback={waiting()}><Start day={day} /></Suspense> : waiting(sync.state === "syncing" ? undefined : "This device needs a connection the first time, to fetch your planner.");
   return <Ctx value={{ ...board, day, min, clock, profile, trackers: trackers!, entries: entries!, pages, widgets, books, closes: day_closes! }}>{children}</Ctx>;
 }

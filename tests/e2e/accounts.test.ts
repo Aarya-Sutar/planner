@@ -45,3 +45,14 @@ it("two devices, offline and back, and a second person who sees none of it", asy
   expect(await rows("trackers")).toBe(0); expect(await rows("entries")).toBe(0); expect(await rows("tasks")).toBe(1); expect(((await api.db.query("select email from auth.users")).rows)).toEqual([{ email: "ben@example.test" }]);
   expect(errors).toEqual([]);
 });
+
+/* Coming back to a tab starts a sync. That sync once took the setup screen down for a moment and the answers went with it. */
+it("the setup answers stay when the tab is left and opened again, or the connection drops", async () => {
+  const { c, p } = await device(), start = p.locator(".startpage"), marked = () => start.getAttribute("data-mark"), box = p.getByRole("checkbox", { name: /^Gym/ });
+  await enter(p, "/sign-up/", "cara@example.test"); await p.getByRole("button", { name: /^Student builder/ }).click();
+  await p.getByLabel("First").fill("Finish the lab report"); await p.getByLabel("Monthly budget in rupees").fill("12000"); await box.uncheck({ force: true }); await start.evaluate(e => e.setAttribute("data-mark", "same"));
+  const synced = p.waitForResponse(r => r.url().endsWith("/rpc/pull_changes")); await p.evaluate(() => document.dispatchEvent(new Event("visibilitychange"))); await synced; await p.waitForTimeout(500);
+  const kept = async () => expect([await marked(), await p.getByLabel("First").inputValue(), await p.getByLabel("Monthly budget in rupees").inputValue(), await box.isChecked()]).toEqual(["same", "Finish the lab report", "12000", false]);
+  await kept(); await c.setOffline(true); await p.waitForTimeout(300); await kept(); await c.setOffline(false); await p.waitForTimeout(800); await kept();
+  await p.getByRole("button", { name: "Open my day" }).click(); await habit(p, "Morning walk").waitFor(); expect(await p.getByText("Finish the lab report").count()).toBeGreaterThan(0); expect(await habit(p, "Gym").count()).toBe(0); expect(errors).toEqual([]);
+});

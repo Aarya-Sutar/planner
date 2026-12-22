@@ -1,6 +1,7 @@
 // Checks the built app in Chrome with sample data. npm run build first, then npm run check:app
+// Once .env.local is filled in, check a copy built without accounts and name its folder in CHECK_DIR, so nothing here reaches the real database.
 import AxeBuilder from "@axe-core/playwright"; import { chromium } from "playwright"; import { serve } from "./serve.mjs";
-const NOW = "now=2026-12-22T17:35:00%2B05:30", s = await serve(), gpu = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"], b = await chromium.launch({ channel: "chrome", args: gpu }), bad = [], notes = [];
+const NOW = "now=2026-12-22T17:35:00%2B05:30", s = await serve(0, process.env.CHECK_DIR ?? "out"), gpu = ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"], b = await chromium.launch({ channel: "chrome", args: gpu }), bad = [], notes = [];
 const ok = (x, what) => { if (!x) bad.push(what); };
 const open = async (w, h, path = "/app/", o = {}, br = b) => {
   const c = await br.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900, deviceScaleFactor: w < 900 ? 2 : 1, timezoneId: "Asia/Kolkata", ...o }); await c.addInitScript(() => { localStorage.setItem("planner:mode", "demo"); window.__draws = 0; const d = WebGL2RenderingContext?.prototype; if (d) { const f = d.drawArrays; d.drawArrays = function (...a) { window.__draws++; return f.apply(this, a); }; } });

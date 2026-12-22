@@ -41,7 +41,8 @@ All six phases are built and committed locally: the foundation, the daily loop, 
 
     npm test               rules, security rules, sync (about 10 to 30 s)
     npm run check:app      build first. Access, keyboard, sizes, no WebGL, reduced motion, speed, and the main flow of each tab. Name groups to run a few: `node scripts/check-app.mjs journal money`
-    npm run test:e2e       two people and two devices in Chrome (about 40 s). Removes out/, so build again after
+                           Once .env.local is filled in, build a copy without accounts and set CHECK_DIR to its folder, so the checks never reach the real database
+    npm run test:e2e       two people and two devices, and leaving the tab during setup, in Chrome (about 40 s). Removes out/, so build again after
 
     npm run copy:lint      the front page's words. `npm run copy:review` rebuilds the page that shows them
 
@@ -52,6 +53,7 @@ Run them one at a time. Together they starve this laptop and time out.
 The whole report is `QA_REPORT.md`.
 
 - 195 unit tests, the two-device test and all 20 browser groups pass on the final build.
+- Found by the owner on the first real account: leaving the tab during setup started the questions again. Coming back begins a sync, and the setup screen only showed while the status was "synced". Now one finished sync is enough. The earlier tests never left the tab at that point; one does now.
 - The planner works in Safari's engine on Windows: ticking, focus, closing the day and every tab. The first opening of the sample is slow there.
 
 ## Proved in Phase 5
