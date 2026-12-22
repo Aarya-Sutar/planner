@@ -1,6 +1,6 @@
 // timing breakdown: launch, page ready, shader compile, GPU frame cost
 import { chromium } from "playwright";
-const k = process.argv[2], name = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k]; const t0 = Date.now(), L = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(1) + "s", ...x);
+const k = process.argv[2], name = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain", d: "d-growth-rings-2" }[k]; const t0 = Date.now(), L = (...x) => console.log(((Date.now() - t0) / 1000).toFixed(1) + "s", ...x);
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] }); L("launched");
 const p = await b.newPage({ viewport: { width: 1440, height: 900 } }); p.on("pageerror", e => L("ERR", e.message.slice(0, 900)));
 await p.goto(`file:///${process.cwd().replaceAll("\\", "/")}/studies/${name}.html?capture`); L("loaded"); await p.waitForFunction("window.__ready"); L("ready");

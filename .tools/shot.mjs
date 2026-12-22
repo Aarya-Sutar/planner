@@ -3,7 +3,7 @@ import { chromium } from "playwright";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 const [k, out, size, ...ops] = process.argv.slice(2); const [w, h] = size.split("x").map(Number);
-const name = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k];
+const name = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain", d: "d-growth-rings-2" }[k];
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: +(process.env.DPR || (w < 900 ? 2 : 1)), isMobile: w < 900, hasTouch: w < 900, reducedMotion: process.env.RM ? "reduce" : "no-preference" });
 p.on("pageerror", e => console.log("ERR", e.message.slice(0, 1500))); p.on("console", m => ["error", "warning"].includes(m.type()) && console.log(m.type(), m.text().slice(0, 600)));

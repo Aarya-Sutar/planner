@@ -21,10 +21,10 @@ const ITEMS = [
   { id: "lab", kind: "task", name: "Email the lab about Thursday", full: "5 min", dur: 5, area: "tasks", at: 13 * 60 + 5, size: 1 },
   { id: "bill", kind: "task", name: "Pay the phone bill, ₹299", full: "5 min", dur: 5, area: "tasks", at: null },
 ];
-const EVENTS = [[540, 690, "Lectures"], [760, 800, "Lunch with Meera"], [840, 915, "Lab"], [1080, 1140, "Gym"], [1170, 1200, "Dinner"], [1230, 1260, "Call home"]];
+const EVENTS = [[540, 690, "Lectures"], [760, 800, "Lunch with Meera"], [840, 915, "Lab"], [1110, 1170, "Gym"], [1185, 1215, "Dinner"], [1245, 1275, "Call home"]];
 const NEXTS = [
-  { id: "pset", title: "Finish problem set 6", why: "Due at 9 pm. About 50 minutes left in it.", min: 50 },
-  { id: "gym", title: "Gym, pull day", why: "Planned for 6 pm. 55 minutes, or 10 if today is heavy.", min: 55 },
+  { id: "pset", title: "Finish problem set 6", why: "Due at 9 pm. It takes about 50 minutes, so it fits before gym.", min: 50 },
+  { id: "gym", title: "Gym, pull day", why: "Planned for 6:30 pm. 55 minutes, or 10 if today is heavy.", min: 55 },
   { id: "read", title: "Read 20 pages", why: "You are on page 142. It takes about 30 minutes.", min: 30 },
 ];
 const MOODS = ["Rough", "Low", "Okay", "Good", "Great"];
@@ -89,7 +89,7 @@ const rowHTML = i => `<li class="row" data-id="${i.id}">
 const link = (f, t, k) => `<a href="${f}"${STUDY.key === k ? ' aria-current="page"' : ""}>${t}</a>`;
 document.title = `${STUDY.name}: motion study`;
 document.body.dataset.study = STUDY.key;
-document.body.innerHTML = `
+const pageHTML = () => `
 <a class="skip" href="#main">Skip to today</a>
 <div id="app">
   <nav class="nav" aria-label="Areas" data-depth="1"><ul>
@@ -112,6 +112,8 @@ document.body.innerHTML = `
   </main>
   <footer class="tools" data-depth=".9"><span>Motion study with sample data.</span>${link("a-growth-rings.html", "Growth rings", "a")}${link("b-instrument.html", "Instrument", "b")}${link("c-terrain.html", "Terrain", "c")}<button id="reset">Start the day again</button></footer>
 </div>
+`;
+const scenes = `
 <div id="night"></div><canvas id="gl" aria-hidden="true"></canvas><div id="marks" aria-hidden="true"></div>
 <section class="scene" id="focus" role="dialog" aria-modal="true" aria-label="Focus"><p class="intent"></p><p class="left num" role="timer"></p><p class="note num"></p>
   <div class="acts"><button class="btn" id="end">End focus</button><button class="btn" id="pause">Pause</button></div><button id="fast" aria-pressed="false">Study tool: run 60 times faster</button></section>
@@ -123,6 +125,7 @@ document.body.innerHTML = `
   <fieldset><label class="lab" for="good">One good thing</label><input id="good" type="text" autocomplete="off" placeholder="Meera saved me a seat at lunch"></fieldset>
   <fieldset class="left"><legend>What to do with the rest</legend><ul></ul></fieldset>
   <div class="acts"><button class="btn quiet" value="cancel">Not yet</button><button class="btn primary" value="seal">Close the day</button></div></form></dialog>`;
+document.body.innerHTML = (STUDY.html || pageHTML)() + scenes;
 
 const say = (t, id) => { const e = $("#say"); e.textContent = t; e.classList.add("on"); clearTimeout(say.t); say.t = setTimeout(() => e.classList.remove("on"), 2600); };
 function sync() {
@@ -146,7 +149,7 @@ function sync() {
   $(".pages").textContent = `Page ${pg} of 368. At 18 pages a day you finish around 3 January.`; $(".prog i").style.transform = `scaleX(${pg / 368})`;
   $("#close").textContent = S.closed ? "Open the day again" : "Close the day";
   $$(".tick,.small-btn").forEach(b => b.disabled = S.closed);
-  glReady && STUDY.sync && STUDY.sync(); wake();
+  STUDY.page && STUDY.page(); glReady && STUDY.sync && STUDY.sync(); wake();
 }
 
 /* ---------- 1. tick ---------- */
@@ -285,7 +288,7 @@ function peel(p) {
 const mmss = s => { s = Math.ceil(s); const h = Math.floor(s / 60); return `${h}:${String(s % 60).padStart(2, "0")}`; };
 function frame(dt) {
   const p = Math.max(F.x, C.x);
-  peel(clamp(p)); $("#night").style.opacity = clamp(p * (STUDY.nightMax ?? 1));
+  peel(clamp(p)); STUDY.night ? STUDY.night(clamp(p)) : $("#night").style.opacity = clamp(p * (STUDY.nightMax ?? 1));
   if (focus.on) {
     const e = focus.elapsed(), l = $("#focus .left"), t = mmss(focus.total - e); if (l.textContent !== t) l.textContent = t;
     const n = e >= focus.total ? "That is the whole session." : `Ends at ${time(START + (S.clock - START) + focus.total / 60)}. ${STUDY.focusNote(focus)}`; const ne = $("#focus .note"); if (ne.textContent !== n) ne.textContent = n;

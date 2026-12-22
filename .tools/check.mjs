@@ -1,6 +1,6 @@
 // node .tools/check.mjs <a|b|c> : behaviour, access and layout checks on one study, against the live (not stepped) page
 import { chromium } from "playwright"; import { AxeBuilder } from "@axe-core/playwright";
-const k = process.argv[2], url = `file:///${process.cwd().replaceAll("\\", "/")}/studies/${{ a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k]}.html`;
+const k = process.argv[2], url = `file:///${process.cwd().replaceAll("\\", "/")}/studies/${{ a: "a-growth-rings", b: "b-instrument", c: "c-terrain", d: "d-growth-rings-2" }[k]}.html`;
 let bad = 0; const ok = (n, v, x = "") => { if (!v) bad++; console.log(k, v ? "pass" : "FAIL", n, x); };
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] });
 const open = async (w, h, o = {}, init) => { const c = await b.newContext({ viewport: { width: w, height: h }, isMobile: w < 900, hasTouch: w < 900, ...o }), p = await c.newPage(); p.errs = []; p.on("pageerror", e => p.errs.push(e.message)); p.on("console", m => m.type() === "error" && p.errs.push(m.text())); if (init) await p.addInitScript(init); await p.goto(url); await p.waitForFunction("window.__ready", null, { timeout: 9000 }).catch(() => p.errs.push("never ready")); await p.waitForTimeout(300); return p; };

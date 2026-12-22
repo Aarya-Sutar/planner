@@ -4,11 +4,13 @@ Read this file and `DECISIONS.md`.
 
 ## Where things stand
 
-Phase 1 is built and waiting for the owner's pick or mix. This is the only planned stop. Do not start Phase 2 before that answer.
+The owner saw the first three studies and turned them all down. Growth rings was the closest: keep the ring clock but much smaller, and make the whole page better designed. `studies/d-growth-rings-2.html` is that second pass and is waiting for the owner's yes. Do not start Phase 2 before it.
 
 ## Done in Phase 1
 
-Three motion studies, one self-contained HTML file each. Same Today screen, same labelled sample data, phone and desktop.
+**Second pass (current):** the ring is a small emblem in a green panel. The next thing to do leads, a strip shows the whole day, and each habit shows its last two weeks. In focus the panel grows to fill the screen and the ring becomes a small timer. It reuses the ring from `a.js`.
+
+**First pass (turned down, kept for reference):** three motion studies, one self-contained HTML file each. Same Today screen, same labelled sample data, phone and desktop.
 
 | Study | File | Ticking | Focus | Closing the day |
 | --- | --- | --- | --- | --- |
@@ -24,7 +26,8 @@ Three motion studies, one self-contained HTML file each. Same Today screen, same
 - axe finds nothing on Today, focus, the closing dialog and the closed day. axe cannot judge text drawn over the canvas.
 - Keyboard ticking, Escape out of focus and out of the dialog, focus returned to the right button, tap to skip the closing.
 - Reduced motion, no WebGL, and nothing drawn while idle.
-- Four focus sessions and one closing in a row, live, with no crash. Median gap between frames was 9 ms on an Intel UHD laptop at 1440 by 900, with other heavy programs running.
+- The second pass passes the same checks; its live run had a median frame gap of 10 ms.
+- First pass: four focus sessions and one closing in a row, live, with no crash. Median gap between frames was 9 ms on an Intel UHD laptop at 1440 by 900, with other heavy programs running.
 
 ## Not checked
 
@@ -34,22 +37,22 @@ Three motion studies, one self-contained HTML file each. Same Today screen, same
 
 ## Next
 
-1. The owner picks A, B, C or a mix. Record it in `DECISIONS.md`.
+1. The owner approves the second pass or asks for changes. Record it in `DECISIONS.md`.
 2. Phase 2, as set out in the prompt file.
 
 ## How to run
 
 Open any file in `studies/` in a browser. To change one, edit `studies/src/` and rebuild:
 
-    node scripts/build-studies.mjs        (or add a, b or c for one)
+    node scripts/build-studies.mjs        (or add a, b, c or d for one)
 
-`studies/src/core.js` is shared: data, clock, springs, focus, closing. `a.js`, `b.js` and `c.js` draw each direction.
+`studies/src/core.js` is shared: data, clock, springs, focus, closing. `a.js`, `b.js` and `c.js` draw each direction. `d.js` has its own page and is joined after `a.js`.
 
 Checks need `npm install` inside `.tools` once, Chrome, and ffmpeg for recording. The scripts hold this folder's full path.
 
-    node .tools/check.mjs a               behaviour, access, layout
-    node .tools/soak.mjs a                live run, crashes and frame gaps
-    node .tools/record.mjs a phone        clip into review/ (or desktop)
+    node .tools/check.mjs d               behaviour, access, layout
+    node .tools/soak.mjs d                live run, crashes and frame gaps
+    node .tools/record.mjs d phone        clip into review/ (or desktop)
 
 Run the checks one study at a time. Running all three together can time out on this laptop.
 

@@ -1,5 +1,5 @@
 // node .tools/soak.mjs <a|b|c> : one page, enters and leaves focus and closes the day several times; reports crashes and memory
-import { chromium } from "playwright"; const k = process.argv[2], n = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k];
+import { chromium } from "playwright"; const k = process.argv[2], n = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain", d: "d-growth-rings-2" }[k];
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist", "--enable-precise-memory-info"] }); const p = await b.newPage({ viewport: { width: 1440, height: 900 } });
 p.on("crash", () => { console.log(k, "CRASH"); process.exit(1); }); p.on("pageerror", e => console.log(k, "ERR", e.message)); p.on("console", m => /error|warning/.test(m.type()) && console.log(k, m.type(), m.text().slice(0, 200)));
 await p.goto(`file:///${process.cwd().replaceAll("\\", "/")}/studies/${n}.html`); await p.waitForFunction("window.__ready", null, { timeout: 8000 }); const mem = () => p.evaluate(() => Math.round(performance.memory.usedJSHeapSize / 1e5) / 10); const m0 = await mem(); let worst = 0;

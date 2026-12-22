@@ -1,6 +1,6 @@
 // node .tools/record.mjs <a|b|c> <desktop|phone> : steps the page frame by frame at 30 fps and writes review/<study>-<size>.mp4 plus one contact sheet
 import { chromium } from "playwright"; import { spawn, execFileSync } from "node:child_process";
-const [k, size] = process.argv.slice(2), ph = size === "phone", n = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain" }[k], [w, h] = ph ? [390, 844] : [1440, 900];
+const [k, size] = process.argv.slice(2), ph = size === "phone", n = { a: "a-growth-rings", b: "b-instrument", c: "c-terrain", d: "d-growth-rings-2" }[k], [w, h] = ph ? [390, 844] : [1440, 900];
 const b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] }), p = await b.newPage({ viewport: { width: w, height: h }, isMobile: ph, hasTouch: ph });
 await p.goto(`file:///${process.cwd().replaceAll("\\", "/")}/studies/${n}.html?capture`); await p.waitForFunction("window.__ready"); await p.evaluate(() => { for (let i = 0; i < 80; i++) __step(25); });
 const out = `review/${n}-${size}.mp4`, ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", "30", "-c:v", "mjpeg", "-i", "-", "-vf", ph ? "scale=390:844" : "scale=1200:750", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "23", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
