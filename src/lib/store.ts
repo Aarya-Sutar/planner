@@ -49,19 +49,22 @@ export class Store {
   async saveMany(list: [Table, New<Table>[]][]): Promise<Row<Table>[][]> {
     const names = [...new Set(list.map(([t]) => t))]; if (!names.length) return [];
     const tx = this.db.transaction([...names, "outbox"], "readwrite"), out: Row<Table>[][] = [], queue = tx.objectStore("outbox");
+    // All reads go out together, then all writes. A big batch reads its tables whole, because every request costs time in some browsers.
+    const puts: Promise<unknown>[] = [], put = (q: Promise<unknown>) => { q.catch(() => {}); puts.push(q); }, seen = new Map<string, Any>();
     try {
-      for (const [t, patches] of list) {
+      const all = list.map(([t, patches]) => patches.map(p => ({ p, id: p.id ?? newId(), t }))), flat = all.flat(), whole = flat.length > 40 ? new Map((await Promise.all(names.map(t => tx.objectStore(t).getAll()))).flatMap((rows, i) => (rows as Any[]).map(x => [`${names[i]}:${x.id}`, x] as const))) : null, olds = whole ? flat.map(({ t, id }) => whole.get(`${t}:${id}`)) : await Promise.all(flat.map(({ t, p, id }) => (p.id ? tx.objectStore(t).get(id) : undefined))), waits = await Promise.all(flat.map(({ t, id }) => (t === "journal_entries" ? queue.get(`${t}:${id}`) : undefined))); let n = 0;
+      for (const [i, [t]] of list.entries()) {
         const rows: Row<Table>[] = [];
-        for (const p of patches) {
-          const id = p.id ?? newId(), old = (await tx.objectStore(t).get(id)) as Any | undefined, now = new Date(Math.max(Date.now(), old ? ms(old.edited_at) + 1 : 0)).toISOString();
+        for (const { p, id } of all[i]) {
+          const key = `${t}:${id}`, mine = seen.get(key), old = mine ?? (olds[n] as Any | undefined), q = mine && this.remote ? true : waits[n]; n++; const now = new Date(Math.max(Date.now(), old ? ms(old.edited_at) + 1 : 0)).toISOString();
           const row: Record<string, unknown> = { ...defaults(t), created_at: now, updated_at: now, deleted_at: null, ...old, ...p, id, user_id: this.uid, edited_at: now };
-          if (t === "journal_entries") { const q = (await queue.get(`${t}:${id}`)) as Queued | undefined; row.base_rev = q ? old!.base_rev : (old?.rev ?? null); row.rev = newId(); }   // which version this edit started from
+          if (t === "journal_entries") { row.base_rev = q ? old!.base_rev : (old?.rev ?? null); row.rev = newId(); }   // which version this edit started from
           const ok = schemas[t].parse(row) as Row<Table>;
-          await tx.objectStore(t).put(ok); if (this.remote) await queue.put({ key: `${t}:${id}`, table: t, id, edited_at: now } satisfies Queued); rows.push(ok);
+          put(tx.objectStore(t).put(ok)); if (this.remote) put(queue.put({ key, table: t, id, edited_at: now } satisfies Queued)); seen.set(key, ok as Any); rows.push(ok);
         }
         out.push(rows);
       }
-      list.forEach(([t], i) => this.rowWatch.forEach(f => f(t, out[i]))); await tx.done;
+      list.forEach(([t], i) => this.rowWatch.forEach(f => f(t, out[i]))); await Promise.all(puts); await tx.done;
     } catch (e) { names.forEach(t => this.rowWatch.forEach(f => f(t))); try { tx.abort(); } catch { /* already over */ } await tx.done.catch(() => {}); throw e; }
     this.channel?.postMessage(names); await this.count(); this.soon(); return out;
   }
@@ -114,12 +117,14 @@ export class Store {
       const got = await this.remote!.pull(cur, PAGE); if (!got.ok) return got.why === "refused" ? "later" : got.why;
       const list = got.changes ?? []; if (!list.length) return null;
       const last = list[list.length - 1], touched = new Set<Table>(), known = [...new Set(list.map(c => c.t))].filter(t => TABLES.includes(t)), tx = this.db.transaction([...known, "outbox", "meta"], "readwrite");
-      for (const c of list) {
-        if (!TABLES.includes(c.t)) continue; const key = `${c.t}:${c.r.id}`, q = (await tx.objectStore("outbox").get(key)) as Queued | undefined, old = (await tx.objectStore(c.t).get(c.r.id)) as Any | undefined;
+      const mine = list.filter(c => TABLES.includes(c.t)), qs = await Promise.all(mine.map(c => tx.objectStore("outbox").get(`${c.t}:${c.r.id}`))), olds = await Promise.all(mine.map(c => tx.objectStore(c.t).get(c.r.id))), writes: Promise<unknown>[] = [];
+      for (const [i, c] of mine.entries()) {
+        const key = `${c.t}:${c.r.id}`, q = qs[i] as Queued | undefined, old = olds[i] as Any | undefined;
         if (q && (c.t === "journal_entries" || ms(q.edited_at) >= ms(c.r.edited_at))) continue;      // my waiting edit is newer, or the server must see both
-        if (q) await tx.objectStore("outbox").delete(key);
-        if (old && old.updated_at === c.r.updated_at) continue; await tx.objectStore(c.t).put(c.r); touched.add(c.t);
+        if (q) writes.push(tx.objectStore("outbox").delete(key));
+        if (old && old.updated_at === c.r.updated_at) continue; writes.push(tx.objectStore(c.t).put(c.r)); touched.add(c.t);
       }
+      await Promise.all(writes);
       cur = { u: last.u, t: last.t, id: last.id }; await tx.objectStore("meta").put(cur, "cursor"); await tx.done; touched.forEach(t => this.tell(t));
       if (list.length < PAGE) return null;
     }

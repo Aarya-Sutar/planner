@@ -1,6 +1,7 @@
 /* The tracker engine: is it due, was it kept, how consistent, how long a streak. Pure functions, no dates from the system clock. */
 import { addDays, daysBetween, weekStart, weekday, type Day } from "./day";
-import { AREA_KEYS, type AreaName, type Entry, type Tracker } from "./schema";
+import { AREA_KEYS } from "./areas";
+import type { AreaName, Entry, Tracker } from "./schema";
 
 const M = 0.5 ** (1 / 13);            // a perfect daily habit reaches about 80% in a month
 const RESTS = 2, REST_WINDOW = 30;    // two rest days per 30 days, used automatically

@@ -4,7 +4,7 @@ Read this file, `DECISIONS.md` and `design.md`.
 
 ## Where things stand
 
-Phases 2 to 5 are built and committed locally: the foundation, the daily loop, every tab, and making it yours. Nothing is pushed or deployed. It runs with sample data now. "Start my own" gives a real planner kept in that browser only. Real accounts wait for the owner to do `SETUP.md`.
+All six phases are built and committed locally: the foundation, the daily loop, every tab, making it yours, and the front page. Nothing is pushed or deployed. It runs with sample data now. "Start my own" gives a real planner kept in that browser only. Real accounts wait for the owner to do `SETUP.md`.
 
 ## What exists
 
@@ -25,6 +25,8 @@ Phases 2 to 5 are built and committed locally: the foundation, the daily loop, e
 | Pages: names, order, new ones | `src/components/pagelist.tsx`, `pageform.tsx`, `src/lib/pages.ts` |
 | First setup | `src/components/start.tsx` |
 | Copies out and in | `src/components/data.tsx`, `src/lib/backup.ts` |
+| Front page, and its words | `src/components/landing/`, `src/content/site.ts` |
+| Front page pictures and films | `npm run pictures`, `npm run record` |
 | Presets and sample data | `src/presets/`. Private ones go in `presets/personal/`, kept out of git |
 
 ## Run it
@@ -41,7 +43,16 @@ Phases 2 to 5 are built and committed locally: the foundation, the daily loop, e
     npm run check:app      build first. Access, keyboard, sizes, no WebGL, reduced motion, speed, and the main flow of each tab. Name groups to run a few: `node scripts/check-app.mjs journal money`
     npm run test:e2e       two people and two devices in Chrome (about 40 s). Removes out/, so build again after
 
+    npm run copy:lint      the front page's words. `npm run copy:review` rebuilds the page that shows them
+
 Run them one at a time. Together they starve this laptop and time out.
+
+## Proved in Phase 6
+
+The whole report is `QA_REPORT.md`.
+
+- 195 unit tests, the two-device test and all 20 browser groups pass on the final build.
+- The planner works in Safari's engine on Windows: ticking, focus, closing the day and every tab. The first opening of the sample is slow there.
 
 ## Proved in Phase 5
 

@@ -1,0 +1,16 @@
+// Films the signature moments on the built site with sample data. npm run build first, then npm run record. Writes review/moment-*.mp4. Needs ffmpeg.
+import { chromium } from "playwright"; import { spawnSync } from "node:child_process"; import { mkdtempSync, readdirSync, rmSync } from "node:fs"; import { tmpdir } from "node:os"; import { join } from "node:path"; import { serve } from "./serve.mjs";
+const s = await serve(), b = await chromium.launch({ channel: "chrome", args: ["--use-angle=d3d11", "--enable-gpu", "--ignore-gpu-blocklist"] }), T = "?now=2026-12-22T17:35:00%2B05:30";
+const film = async (name, w, h, path, act) => {
+  const dir = mkdtempSync(join(tmpdir(), "film-")), c = await b.newContext({ viewport: { width: w, height: h }, colorScheme: "light", timezoneId: "Asia/Kolkata", isMobile: w < 900, hasTouch: w < 900, recordVideo: { dir, size: { width: w, height: h } } }), t0 = Date.now(); if (path.startsWith("/app")) await c.addInitScript(() => localStorage.setItem("planner:mode", "demo"));
+  const p = await c.newPage(); p.setDefaultTimeout(9000); await p.goto(s.url + path); await p.waitForTimeout(2600); const skip = (Date.now() - t0 - 700) / 1000, hold = ms => p.waitForTimeout(ms), to = async l => { const box = await l.boundingBox(), y = await p.evaluate(() => scrollY); await p.evaluate(v => scrollTo({ top: v, behavior: "smooth" }), y + box.y - h * 0.62); await hold(1500); };
+  await act(p, hold, to); await c.close(); const r = spawnSync("ffmpeg", ["-y", "-loglevel", "error", "-ss", String(skip), "-i", join(dir, readdirSync(dir)[0]), "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "22", "-movflags", "+faststart", `review/moment-${name}.mp4`]); rmSync(dir, { recursive: true, force: true }); console.log(name, r.status === 0 ? "saved" : String(r.stderr ?? r.error).slice(0, 200));
+};
+const b1 = (p, name, o = {}) => p.getByRole("button", { name, ...o }), box = (p, n) => p.getByRole("checkbox", { name: n });
+const front = async (p, hold, to) => {
+  for (const n of [/^Speaking/, /^Gym/, /^Read/]) { await box(p, n).click(); await hold(900); } await hold(500); await to(box(p, "Friday 18")); await hold(1200); await box(p, "Friday 18").click(); await hold(900); await box(p, "Saturday 19").click(); await hold(1800);
+  await to(b1(p, "Try a 25 minute session")); await b1(p, "Try a 25 minute session").click(); await hold(3000); await b1(p, "Stop here").click(); await hold(1300); await to(b1(p, "Close this day")); await b1(p, "Close this day").click(); await b1(p, "Good night").waitFor(); await hold(1500); await b1(p, "Good night").click(); await hold(900); for (const n of ["Week", "Season", "Year"]) { await b1(p, n, { exact: true }).click(); await hold(2000); }
+};
+await Promise.all([film("front-laptop", 1280, 720, "/", front), film("front-phone", 390, 844, "/", front)]);
+await film("day", 1280, 720, `/app/${T}`, async (p, hold) => { await box(p, /^Gym/).click({ position: { x: 40, y: 30 } }); await hold(1600); await b1(p, /^Start/).click(); await hold(3200); await b1(p, "Mark it done").click(); await hold(2200); await b1(p, "Close the day").click(); await hold(900); await p.locator("dialog[open]").getByRole("button", { name: "Close the day" }).click(); await b1(p, "Good night").waitFor(); await hold(1600); await b1(p, "Good night").click(); await hold(1200); });
+await b.close(); process.exit(0);

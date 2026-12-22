@@ -9,5 +9,7 @@ Not built now, on purpose. Do these before a public launch.
 - [ ] **Privacy policy and terms**, written for what the app really stores.
 - [ ] **Backups.** Move to a paid database plan with daily backups, and practise a restore once.
 - [ ] **No third-party analytics** on signed-in pages.
-- [ ] **Security headers.** `out/_headers` works on Cloudflare Pages. Check they arrive on the live address.
+- [ ] **Security headers.** Cloudflare reads `out/_headers`. Check they arrive on the live address.
+- [ ] **Let search engines in.** Set `LISTED` to true and `SITE_URL` to the real address in `src/lib/config.ts`, then build. Until then the site asks not to be listed.
+- [ ] **Try it on a real iPhone.** Opening the sample for the first time took 20 seconds in the Safari engine used for testing.
 - [ ] **Run the security tests against the real project**, with two real accounts.

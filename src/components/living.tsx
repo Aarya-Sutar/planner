@@ -3,18 +3,18 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import type { Act, Past, Stage } from "@/living/stage";
 import { isCalm } from "@/lib/device";
 import { time } from "@/lib/day";
-const Ctx = createContext<{ stage: Stage | null; broken: boolean }>({ stage: null, broken: false });
+const Ctx = createContext<{ stage: Stage | null; broken: boolean; drawn: boolean }>({ stage: null, broken: false, drawn: false });
 export const useLiving = () => useContext(Ctx);
 
 /** The one canvas for the whole app. It loads after the page works, and a drawing stands in if it cannot. */
 export function Living({ children }: { children: React.ReactNode }) {
-  const host = useRef<HTMLDivElement>(null), fill = useRef<HTMLDivElement>(null), [stage, set] = useState<Stage | null>(null), [broken, fail] = useState(false);
+  const host = useRef<HTMLDivElement>(null), fill = useRef<HTMLDivElement>(null), [stage, set] = useState<Stage | null>(null), [broken, fail] = useState(false), [drawn, seen] = useState(false);
   useEffect(() => {
     let gone = false, mine: Stage | undefined; const c = document.createElement("canvas"); c.className = "ringcv"; c.setAttribute("aria-hidden", "true"); host.current!.append(c);
-    import("@/living/stage").then(m => { if (gone) return; mine = new m.Stage(c, fill.current!, isCalm); mine.onBroken = () => fail(true); set(mine); }, () => { if (!gone) fail(true); });
+    import("@/living/stage").then(m => { if (gone) return; mine = new m.Stage(c, fill.current!, isCalm); mine.onBroken = () => fail(true); mine.onDrawn = () => seen(true); set(mine); }, () => { if (!gone) fail(true); });
     return () => { gone = true; mine?.dispose(); c.remove(); set(null); };
   }, []);
-  return <Ctx value={{ stage, broken }}><div ref={fill} className="fill" aria-hidden="true" />{children}<div ref={host} /></Ctx>;
+  return <Ctx value={{ stage, broken, drawn }}><div ref={fill} className="fill" aria-hidden="true" />{children}<div ref={host} /></Ctx>;
 }
 const DYE: Record<string, string> = { health: "#0f8f6c", focus: "#5f8dff", reading: "#e2a012", journal: "#d15a9f", tasks: "#8b91bd", money: "#d9532f" };
 const arc = (a: number, b: number, r: number) => { const p = (m: number) => { const t = ((m - 720) / 1440) * 2 * Math.PI; return `${(50 + Math.sin(t) * r).toFixed(2)} ${(50 - Math.cos(t) * r).toFixed(2)}`; }; return `M${p(a)}A${r} ${r} 0 ${b - a > 720 ? 1 : 0} 1 ${p(b)}`; };

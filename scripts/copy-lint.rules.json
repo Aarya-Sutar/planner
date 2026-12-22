@@ -1,0 +1,16 @@
+{
+  "words": ["delve", "elevate", "seamless", "unlock", "unleash", "leverage", "robust", "cutting-edge", "state-of-the-art", "game-changer", "game changer", "revolutioni[sz]e", "transformative", "empower", "journey", "tapestry", "testament", "realm", "landscape", "holistic", "synergy", "world-class", "best-in-class", "premier", "unparalleled", "unmatched", "top-notch", "nestled", "vibrant", "bustling", "breathtaking", "stunning", "curated", "bespoke", "innovative", "next-level", "one-stop", "effortless", "supercharge", "next-generation", "industry-leading", "future-proof", "moreover", "furthermore", "additionally", "look no further", "in today's fast-paced world", "we pride ourselves", "passionate about", "committed to excellence", "it's worth noting"],
+  "category": ["crush your goals", "best self", "level up", "second brain", "all-in-one", "productivity hack", "take control of your", "reclaim your", "master your day", "atomic", "life-changing", "gamif", "ai-powered"],
+  "superlatives": ["best", "#1", "leading", "top-rated", "number one", "most loved", "trusted by"],
+  "labels": ["submit", "learn more", "get started", "book a demo", "click here", "read more", "sign up", "try it free", "continue"],
+  "shapes": [
+    ["negation contrast", "\\b(?:not just|not only|isn't about|it's not)\\b[^.]{0,60}(?:\\bbut\\b|, it's|\\bit's about\\b)"],
+    ["whether you're", "\\bwhether you(?:'re| are)\\b"],
+    ["empty opener", "^(?:imagine|discover|experience the|say goodbye to|welcome to|introducing|meet your)\\b"],
+    ["trailing clause", ",\\s(?:ensuring|highlighting|making it|allowing you|helping you|giving you|so you can)\\b[^.]*\\.?$"],
+    ["dash", "[\\u2013\\u2014]"],
+    ["middle dot, arrow or exclamation", "[\\u00b7\\u2192\\u2197!]"],
+    ["summary closer", "\\b(?:in short|in summary|ultimately|at the end of the day)\\b"],
+    ["question chain", "\\?[^?.]*\\?"]
+  ]
+}

@@ -10,7 +10,11 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "check:app": "node scripts/check-app.mjs",
-    "test:e2e": "vitest run --config vitest.e2e.config.ts"
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "pictures": "node scripts/pictures.mjs",
+    "copy:lint": "node --no-warnings scripts/copy-lint.mjs",
+    "record": "node scripts/record.mjs",
+    "copy:review": "node --no-warnings scripts/copy-review.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.121.0",

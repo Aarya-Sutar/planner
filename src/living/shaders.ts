@@ -10,10 +10,10 @@ const SHAPE = `const float PI=3.14159265;const float S0=0.82;
 float wob(float a,float s){return 1.+s*(.030*sin(a+.6)+.026*sin(2.*a+1.9)+.014*sin(3.*a+4.2)+.008*sin(5.*a+.7)+.004*sin(11.*a+s*7.));}
 float toS(vec2 p){float a=atan(p.x,p.y),r=length(p),s=r;s=r/wob(a,s);vec2 q=p-vec2(.045,-.03)*(1.-min(s,1.));a=atan(q.x,q.y);r=length(q);s=r/wob(a,s);return r/wob(a,s);}`;
 export const FULL = "void main(){vec2 p=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);gl_Position=vec4(p,0,1);}";
-export const BAKE = `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform float u_px,u_days;uniform sampler2D u_lut,u_day,u_stain;
+export const BAKE = `layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;uniform float u_px,u_days,u_z;uniform sampler2D u_lut,u_day,u_stain;
 ${NOISE}${SHAPE}
 int lutDay(float t){vec2 q=texture(u_lut,vec2(t,.5)).xy;return int(q.x*255.+.5)+int(q.y*255.+.5)*256;}
-float ringT(float s,float tn){float t=s/S0;t+=(vp(vec2(tn*9.,t*9.),9.)-.5)*.022*t*(1.-smoothstep(.93,1.,t));return clamp(t,0.,.9999);}
+float ringT(float s,float tn){float t=s/S0;t+=(vp(vec2(tn*9.,t*9.),9.)-.5)*.022*t*(1.-smoothstep(.93,1.,t));return clamp(1.-(1.-t)*u_z,0.,.9999);}
 float height(vec2 p){float s=toS(p),tn=atan(p.x,p.y)/(2.*PI);float t=ringT(s,tn);vec4 D=texelFetch(u_day,ivec2(lutDay(t),0),0);
   float fr=clamp((t-D.x)/max(D.y,1e-5),0.,1.);return vp(vec2(tn*700.,s*18.),700.)*.30+vp(vec2(tn*240.,s*60.),240.)*.30+.55*smoothstep(.5,.95,fr)*smoothstep(1.,.96,fr);}
 void main(){vec2 p=(gl_FragCoord.xy/u_px*2.-1.)*.92;float s=toS(p),tn=atan(p.x,p.y)/(2.*PI),a=tn*2.*PI,t=ringT(s,tn);
@@ -22,7 +22,7 @@ void main(){vec2 p=(gl_FragCoord.xy/u_px*2.-1.)*.92;float s=toS(p),tn=atan(p.x,p
   float hb=smoothstep(.56,.50,D.x+.07*(vp(vec2(tn*6.,1.),6.)-.5)+.03*(vp(vec2(tn*31.,D.w*.4),31.)-.5));
   float yr=vp(vec2(D.w*.31,D.w*.7),999.);
   vec3 e0=mix(vec3(.79,.705,.575),mix(vec3(.45,.275,.195),vec3(.56,.36,.25),yr),hb),l0=mix(vec3(.46,.33,.225),vec3(.17,.095,.07),hb);
-  float fr=clamp((t-D.x)/max(D.y,1e-5),0.,1.),px=D.y*S0*u_px*.54;
+  float fr=clamp((t-D.x)/max(D.y,1e-5),0.,1.),px=D.y/u_z*S0*u_px*.54;
   float late=pow(smoothstep(.30,.97,fr),2.2);late=mix(.35,late,smoothstep(1.2,3.,px));
   vec3 col=mix(e0,l0,late*(.50+.42*D.z)*(.8+.4*fiber));
   float jt=(vp(vec2(tn*180.,D.w*3.),180.)-.5)*.012+(vp(vec2(tn*700.,s*40.),700.)-.5)*.007;vec4 st=texture(u_stain,vec2(fract(tn+.5+jt),(floor(D.w+.5)+.5)/u_days));
@@ -40,7 +40,7 @@ float H(vec2 u){float n=fp(vec2(u.x*46.,u.y*1.35),46.),f=vp(vec2(u.x*300.,u.y*5.
 void main(){vec2 u=gl_FragCoord.xy/vec2(2048.,128.);float h=H(u);float li=smoothstep(.55,.72,fp(vec2(u.x*22.,u.y*1.8+9.),22.)),g=vp(vec2(u.x*900.,u.y*9.),900.);
   vec3 c=mix(vec3(.115,.095,.085),vec3(.40,.355,.315),smoothstep(.1,1.05,h));c=mix(c,vec3(.47,.53,.44),li*.65*smoothstep(.25,.6,u.y));c*=.82+.36*g;c=mix(vec3(.40,.235,.14),c,smoothstep(.05,.24,u.y));
   o0=vec4(c,1);o1=vec4(clamp(.5+vec2(h-H(u+vec2(1./2048.,0)),h-H(u+vec2(0,1./128.)))*1.4,0.,1.),h,1);}`;
-export const RING = `out vec4 o;uniform vec2 u_res,u_c;uniform float u_dpr,u_R,u_s1,u_sealW,u_seal,u_from,u_now,u_f,u_ses,u_wave,u_sh;uniform vec3 u_l,u_lc;uniform vec3 u_tone[6];
+export const RING = `out vec4 o;uniform vec2 u_res,u_c;uniform sampler2D u_fine,u_fineN;uniform float u_near,u_zoom,u_dpr,u_R,u_s1,u_sealW,u_seal,u_from,u_now,u_f,u_ses,u_wave,u_sh;uniform vec3 u_l,u_lc;uniform vec3 u_tone[6];
 uniform sampler2D u_wood,u_woodN,u_bark,u_barkN,u_today;
 ${NOISE}${SHAPE}
 float sealed(float tn){float d=fract(tn-u_from);return u_seal<=0.?0.:u_seal>=1.?1.:smoothstep(0.,.02,u_seal*1.03-d);}
@@ -52,7 +52,7 @@ void main(){
   if(inside<=0.){o=vec4(vec3(.02,.03,.10)*sh,sh);return;}
   vec3 col;vec3 n=vec3(0,0,1);float fiber=vp(vec2(tn*900.,s*22.),900.);vec2 er=normalize(p),et=vec2(er.y,-er.x);
   float px=1./(u_R*u_dpr);
-  if(s<S0-px){vec2 uv=p/.92*.5+.5;col=texture(u_wood,uv).rgb;vec4 N=texture(u_woodN,uv);n=vec3((N.xy-.5)*2.2,1.);fiber=N.z;}
+  if(s<S0-px){float t=s/S0,k=u_zoom<1.?(1.-(1.-t)*u_zoom)/max(t,.004):1.;vec2 uv=p*k/.92*.5+.5;/* zoomed in, only the newest rings fill the trunk */col=texture(u_wood,uv).rgb;vec4 N=texture(u_woodN,uv);if(u_near>0.){vec2 fv=p/.92*.5+.5;col=mix(col,texture(u_fine,fv).rgb,u_near);N=mix(N,texture(u_fineN,fv),u_near);}n=vec3((N.xy-.5)*2.2,1.);fiber=N.z;}
   else if(s<s1){
     float w=clamp((s-S0)/(s1-S0),0.,1.);float j=(vp(vec2(tn*170.,s*26.),170.)-.5)*.0026+(vp(vec2(tn*620.,s*18.),620.)-.5)*.0012;vec4 q=texture(u_today,vec2(fract(tn+.5+j),.5));
     float dep=q.x*(1.+.05*(fiber-.5));int ti=q.y>.99?-1:int(q.y*255./20.+.5);

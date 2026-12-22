@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { APP_NAME, hasBackend } from "@/lib/config";
-import { applyDevice, isLocal, LS, ls } from "@/lib/device";
+import { applyDevice, LS, ls } from "@/lib/device";
 import { supabase } from "@/lib/remote";
 import type { Past } from "@/living/stage";
 import { RingDrawing } from "./living";
@@ -19,13 +19,6 @@ const PAST: Past[] = Array.from({ length: 48 }, (_, i) => { const v = 0.15 + 0.8
 export function Front({ children }: { children: React.ReactNode }) {
   useEffect(applyDevice, []);
   return <div className="front"><div className="frontart"><RingDrawing acts={ACTS} history={PAST} /></div><main id="main" className="frontbody"><p className="brand wide"><Link href="/">{APP_NAME}</Link></p>{children}</main></div>;
-}
-export function Entry() {
-  const [signedIn, set] = useState(false), [mine, own] = useState(false); useEffect(() => { set(isLocal() || !!ls.get(LS.user)); own(!!ls.get(LS.own)); }, []);
-  const enter = (m: "demo" | "own") => { ls.set(LS.mode, m); go("/app/"); };
-  return <Front><h1 className="wide">Each day adds a ring</h1><p className="lead">Plan the day, do the next thing, and watch the days add up.</p>
-    <div className="btns">{signedIn ? <button className="btn act" onClick={() => go("/app/")}>Open your planner</button> : <>{hasBackend && <Link className="btn act" href="/sign-up/">Create an account</Link>}<button className={`btn ${hasBackend ? "ghostly" : "act"}`} onClick={() => enter("demo")}>Look around with sample data</button>{!hasBackend && <button className="btn ghostly" onClick={() => enter("own")}>{mine ? "Open my planner" : "Start my own"}</button>}</>}</div>
-    {!signedIn && (hasBackend ? <p>Already have an account? <Link className="textlink" href="/sign-in/">Sign in</Link></p> : <p>Accounts are not connected on this copy yet, so both stay in this browser.</p>)}</Front>;
 }
 const NoBackend = () => <Front><h1 className="wide">Accounts are not connected yet</h1><p className="lead">This copy has no database behind it. SETUP.md explains how to add one.</p><div className="btns"><Link className="btn act" href="/">Go back</Link></div></Front>;
 const Field = ({ id, label, hint, ...p }: { id: string; label: string; hint?: string } & React.InputHTMLAttributes<HTMLInputElement>) => <div className="field"><label htmlFor={id}>{label}</label><input id={id} name={id} className="input" aria-describedby={hint ? id + "-h" : undefined} required {...p} />{hint && <p id={id + "-h"} className="hint">{hint}</p>}</div>;

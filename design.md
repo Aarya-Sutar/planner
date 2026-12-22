@@ -54,7 +54,8 @@ Radii 10 (controls), 18 (tiles), 28 (the room and sheets). No shadows on tiles; 
 
 | Moment | Time | Rule |
 | --- | --- | --- |
-| Tick | Colour starts at once, 420 ms to fill; the flight lands behind it | Saving never waits |
+| Tick | Colour starts at once, 200 ms to fill; the flight lands behind it | Saving never waits |
+| Bars and graph lines | 240 to 280 ms | They are opened to be read |
 | Button press | 120 ms | Scale to 0.97 |
 | Page change | About 500 ms, spring | The ring travels, it never fades |
 | Focus in and out | About 600 ms | Nearest layer leaves first, the room grows to fill the screen |

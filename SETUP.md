@@ -48,3 +48,29 @@ Open http://localhost:4173, create your account, then have the second person cre
 When both accounts exist, go back to **Authentication**, **Sign In / Providers** and turn **off** "Allow new users to sign up".
 
 Password reset by email needs an email (SMTP) provider, which can wait. Until then you can set someone's password from **Authentication**, **Users**.
+
+## 7. Put it online
+
+Not done yet, and not tested: nothing has been deployed. Cloudflare's free plan is enough. Do steps 1 to 5 first if you want accounts, because the database address is fixed at build time.
+
+1. Set `SITE_URL` in `src/lib/config.ts` and the project name in `wrangler.jsonc`.
+2. Build it, then sign in to Cloudflare. A browser window opens. The second command downloads Cloudflare's tool.
+
+```powershell
+npm run build
+```
+```powershell
+npx wrangler login
+```
+
+3. Send it.
+
+```powershell
+npx wrangler deploy
+```
+
+4. Open the address it prints. In Supabase, under **Authentication**, **URL Configuration**, set the Site URL to that address and add the same address with `/reset/` to the redirect list.
+
+To have Cloudflare build from GitHub instead, use `npm run build` as the build command and `npx wrangler deploy` as the deploy command. Set `NODE_VERSION` to 22, and add the two lines from `.env.local` as build variables.
+
+Search engines are asked not to list the site until you change `LISTED`. See `LAUNCH_CHECKLIST.md` before anyone outside the family uses it.

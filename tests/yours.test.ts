@@ -46,6 +46,10 @@ describe("starting points", () => {
 describe("saving several tables at once", () => {
   it("keeps all of it or none of it", async () => { const s = await planner(); await expect(s.saveMany([["notes", [{ title: "fine" }]], ["entries", [{ day: "nonsense" }]]] as never)).rejects.toThrow(); expect(await s.all("notes")).toHaveLength(0); await s.saveMany([["notes", [{ title: "a" }]], ["tasks", [{ title: "b" }]]]); expect(await s.all("notes")).toHaveLength(1); expect(await s.all("tasks")).toHaveLength(1); });
 });
+describe("saving in batches", () => {
+  it("lets a later line in the same batch build on an earlier one", async () => { const s = await planner(), id = newId(); await s.saveMany([["notes", [{ id, title: "first" }, { id, body: "added" }]]]); expect(await s.get("notes", id)).toMatchObject({ title: "first", body: "added" }); expect(await s.all("notes")).toHaveLength(1); });
+  it("keeps what was there when the batch is big", async () => { const s = await planner(), [n] = await s.save("notes", { title: "old", body: "kept" }); await s.saveMany([["notes", [{ id: n.id, title: "new" }, ...Array.from({ length: 60 }, (_, i) => ({ title: `note ${i}` }))]]]); expect(await s.get("notes", n.id)).toMatchObject({ title: "new", body: "kept", created_at: n.created_at }); expect(await s.all("notes")).toHaveLength(61); });
+});
 describe("everything out and back in", () => {
   it("comes back exactly on an empty planner, under a new owner", async () => { const { s } = await full(), b = await planner(), f = await read(s); expect(f.bad).toBe(0); await carryOut(b, await plan(b, f.rows, "replace", pid(b))); const x = await all(s), y = await all(b); expect({ ...y, profiles: 0 }).toEqual({ ...x, profiles: 0 }); expect(y.profiles).toMatchObject([{ id: pid(b), budget_paise: 1200000 }]); });
   it("does not say who it belonged to", async () => { const { s } = await full(); expect(await pack(s)).not.toContain(s.uid); });

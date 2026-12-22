@@ -3,10 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 const ToastCtx = createContext<(text: string, undo?: () => unknown) => void>(() => {});
 export const useToast = () => useContext(ToastCtx);
 export function Toasts({ children }: { children: React.ReactNode }) {
-  const [t, set] = useState<{ text: string; undo?: () => unknown } | null>(null), [on, show] = useState(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const say = useCallback((text: string, undo?: () => unknown) => { set({ text, undo }); show(true); clearTimeout(timer.current); timer.current = setTimeout(() => show(false), undo ? 7000 : 3500); }, []);
+  const [t, set] = useState<{ text: string; undo?: () => unknown } | null>(null), [on, show] = useState(false), timer = useRef<ReturnType<typeof setTimeout>>(undefined), latest = useRef<typeof t>(null), undoing = useRef<typeof t>(null);
+  const say = useCallback((text: string, undo?: () => unknown) => { latest.current = { text, undo }; set(latest.current); show(true); clearTimeout(timer.current); timer.current = setTimeout(() => show(false), undo ? 7000 : 3500); }, []);
   useEffect(() => { const f = (e: PromiseRejectionEvent) => { console.error(e.reason); say("That did not save. Try once more."); }; addEventListener("unhandledrejection", f); return () => removeEventListener("unhandledrejection", f); }, [say]);      // no failed save goes by in silence
-  return <ToastCtx value={say}>{children}<div className={`toast ${on ? "on" : ""}`} role="status">{on && t && <><span>{t.text}</span>{t.undo && <button onClick={() => { t.undo!(); show(false); }}>Undo</button>}</>}</div></ToastCtx>;
+  /* The message stays until the undo is on disk, so when it goes the undo is safe even if the page closes. */
+  const back = async () => { if (!t?.undo || undoing.current === t) return; undoing.current = t; try { await t.undo(); if (latest.current === t) show(false); } catch (e) { console.error(e); say("That could not be undone."); } };
+  return <ToastCtx value={say}>{children}<div className={`toast ${on ? "on" : ""}`} role="status">{on && t && <><span>{t.text}</span>{t.undo && <button onClick={back}>Undo</button>}</>}</div></ToastCtx>;
 }
 /** A sheet from the bottom on a phone and from the side on a laptop. The browser keeps focus inside it and returns it after. */
 export function Sheet({ open, onClose, title, children, className = "", bare = false, leave = "Close" }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode; className?: string; bare?: boolean; leave?: string }) {

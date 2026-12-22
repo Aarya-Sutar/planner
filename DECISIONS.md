@@ -1,5 +1,23 @@
 # Decisions
 
+## Phase 6, the front page and polish
+
+- **The front page is the product, not a picture of it.** You can tick, miss a day, start a session and close a day on it, with a made-up day that is never saved.
+- **One ring moves down the page** instead of a new picture per section. It travels only between two places both on screen, so it never covers words.
+- **"Sign up" depends on the database.** Until Supabase is connected the main button is "Start my own planner". After that it is "Create an account".
+- **Hidden from search engines for now.** `LISTED` is false in `src/lib/config.ts`, because sign-up is not ready for strangers. See `LAUNCH_CHECKLIST.md`.
+- **The words live in one file,** `src/content/site.ts`. A number may appear only if its source is listed there.
+- **Ticks fill in 200 ms,** down from 420, as the brief asks. Other small motion is under 300 ms. See `review/MOTION_REVIEW.md`.
+- **Saves go to the browser's storage together,** not one row at a time. All of a batch is kept, or none.
+- **Early-loading files are renamed after a build on Windows.** Next names them wrongly there, so the browser could not find them.
+
+Where this leaves the playbook:
+
+- No benchmark or reference phase, as the brief says.
+- No separate `DEVIATIONS.md`. This list does that job.
+- "What each page does" shows about 100 words on one screen, against a guide of 80. It lists nine pages and replaces nine sections.
+- Four font weights on the front page, against a guide of three. It is one variable file, so a weight costs nothing to load, and the look was already approved.
+
 ## Phase 5, make it yours
 
 - **"Start my own" works without accounts.** The data stays in that browser, in its own database, and the menu says so. Without it nobody could use the planner for real until Supabase is set up. To move to an account later: save a copy, then bring it in.
@@ -66,4 +84,6 @@
 1. TODO: the product's name. `APP_NAME` is "Planner" until then.
 2. TODO: confirm the six area colours in `design.md`.
 3. TODO: pick the colour for a study day under 4 hours. It is neutral grey now, and can be changed in the app: open Study, then "Colours for different amounts".
-4. Opening the app from cold with no connection needs a service worker, which the brief does not ask for. An open tab works offline today. Worth adding in Phase 6?
+4. Opening the app from cold with no connection needs a service worker, which the brief does not ask for. An open tab works offline today.
+5. TODO: the real web address, `SITE_URL` in `src/lib/config.ts`. The sharing picture needs it.
+6. TODO: the Cloudflare project name in `wrangler.jsonc`.

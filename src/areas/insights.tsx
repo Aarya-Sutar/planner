@@ -1,6 +1,6 @@
 "use client";
 import "./areas.css";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { saveUndo, undoAll } from "@/lib/actions";
 import { addDays, dayName, daysBetween, weekday, weekStart, type Day } from "@/lib/day";
 import { newId, stableId } from "@/lib/id";
@@ -12,18 +12,23 @@ import { Columns, LineChart, monthName, Scrub, short, useWidth } from "@/compone
 import { number, Pick, Seg, Text } from "@/components/form";
 import { Icon } from "@/components/icons";
 import { useMoney } from "@/components/money";
+import { useLiving } from "@/components/living";
 import { PageHead } from "@/components/pagehead";
 import { Head, Tile } from "@/components/tile";
 import { Sheet, useToast } from "@/components/ui";
 import { measuresOf, monthsBack, over, patternsOf, weeksBack, type Measure, type Span } from "./measures";
 type Test = Row<"tests">; type Score = Row<"test_scores">; type Note = Row<"notes">;
 
+/** One steady zoom of the ring in the header, from the last week out to the whole year. */
+const SPANS = [["7", "Week"], ["30", "Month"], ["90", "Season"], ["", "Year"]] as const;
+function RingSpan() { const { stage } = useLiving(), [v, set] = useState<string>(""); useEffect(() => { stage?.setWindow(v ? Number(v) : null); }, [stage, v]); useEffect(() => () => stage?.setWindow(null), [stage]); return stage ? <div className="ringspan"><Seg label="How much of your ring to show" value={v} set={set} options={SPANS} /></div> : null; }
+
 export function InsightsPage() {
   const t = useToday(), { show } = useMoney(), focus = useRows("focus_sessions"), reads = useRows("reading_sessions"), books = useRows("reading_items"), moves = useRows("workouts"), spent = useRows("transactions"), closes = useRows("day_closes"), tests = useRows("tests"), scores = useRows("test_scores"), notes = useRows("notes"), [range, pick] = useState<"weeks" | "months">("weeks"), [week, look] = useState<Day | null>(null), [test, edit] = useState<{ row: Test | null } | null>(null);
   const ready = focus && reads && books && moves && spent && closes && tests && scores && notes, all = useMemo(() => (focus && reads && books && moves && spent && closes ? measuresOf(t, { focus, reads, books, moves, spent, closes }, show) : []), [t.trackers, t.entries, t.day, t.profile, focus, reads, books, moves, spent, closes]), found = useMemo(() => patternsOf(t, all), [all]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!ready) return <PageHead title="Insights" note="Opening your graphs" />;
   const ws = t.profile.week_start, now = weekStart(t.day, ws), last = addDays(now, 6) === t.day ? now : addDays(now, -7), spans = range === "weeks" ? weeksBack(t.day, 12, ws) : monthsBack(t.day, 12), reviews = notes.filter(n => n.tags.includes("review")).sort((a, b) => (b.tags[1] ?? "").localeCompare(a.tags[1] ?? "")), had = reviews.some(r => r.tags[1] === last), drawn = all.filter(m => m.at.size > 0);
-  return <><PageHead title="Insights" note={drawn.length ? "What your days add up to." : "Graphs appear here once there is something to draw."}><div className="btns"><button className={had ? "btn ghost" : "btn act"} onClick={() => look(last)}>{had ? "Open last week's review" : `Look back on ${last === now ? "this week" : "last week"}`}</button></div></PageHead>
+  return <><PageHead title="Insights" foot={<RingSpan />} note={drawn.length ? "What your days add up to." : "Graphs appear here once there is something to draw."}><div className="btns"><button className={had ? "btn ghost" : "btn act"} onClick={() => look(last)}>{had ? "Open last week's review" : `Look back on ${last === now ? "this week" : "last week"}`}</button></div></PageHead>
     <div className="tiles"><Tile depth={0.3}><YearGrid all={drawn} /></Tile>
       <Tile w={7} depth={0.4}><Head title="Seen together" />{found.length ? <ul className="patterns num">{found.map(p => <li key={p.text}>{p.text}</li>)}</ul> : <p className="soft">After {NEED} days with both a habit and a number, this points out what tends to happen on the same days.</p>}<p className="soft small push topgap">These happen together. That does not mean one causes the other.</p></Tile>
       <Tile w={5} depth={0.45}><Head title="Weekly reviews" />{reviews.length ? <ul className="notelist">{reviews.slice(0, 8).map(r => <li key={r.id}><button onClick={() => look(r.tags[1])}><b>{r.title}</b><p>{r.body.replace(/\n+/g, " ")}</p></button></li>)}</ul> : <p className="soft">Three short steps at the end of a week: what went well, what moved, and one thing to change.</p>}</Tile>
