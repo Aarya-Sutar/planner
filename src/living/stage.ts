@@ -28,7 +28,7 @@ export class Stage {
   private focus: FocusView | null = null; private lastFocus: FocusView | null = null; private lastSes = 0;
   private past: Past[] = []; private pastKey = ""; private bakeDue = false; private tex: Record<string, WebGLTexture> = {}; private prog!: Prog; private bitProg!: Prog; private woodProg!: Prog; private bitVao!: WebGLVertexArrayObject; private bitBuf!: WebGLBuffer; private bitData = new Float32Array(BITS * 9); private bitN = 0; private strip = new Uint8Array(2048 * 4);
   private layers: { e: HTMLElement; d: number; x: number; y: number }[] | null = null; private room: number[] | null = null; private undo: (() => void)[] = [];
-  private frames = new Set<() => void>();
+  private frames = new Set<() => void>(); private eye = new ResizeObserver(() => this.relayout());      // text can settle after the ring is drawn, so it follows
 
   constructor(private canvas: HTMLCanvasElement, private fill: HTMLElement, private calm: () => boolean) {
     const on = (t: EventTarget, e: string, f: () => void) => { t.addEventListener(e, f, { passive: true }); this.undo.push(() => t.removeEventListener(e, f)); };
@@ -38,11 +38,11 @@ export class Stage {
     const lost = (e: Event) => { e.preventDefault(); this.fail(); }; canvas.addEventListener("webglcontextlost", lost); this.undo.push(() => canvas.removeEventListener("webglcontextlost", lost));
     if ("requestIdleCallback" in window) requestIdleCallback(start, { timeout: 600 }); else setTimeout(start, 60);     // the page is usable before the picture exists
   }
-  dispose() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.nap); this.undo.forEach(f => f()); this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); }
+  dispose() { this.dead = true; cancelAnimationFrame(this.raf); clearTimeout(this.nap); this.eye.disconnect(); this.undo.forEach(f => f()); this.gl?.getExtension("WEBGL_lose_context")?.loseContext(); }
   private fail() { this.gl = null; this.broken = true; this.canvas.style.display = "none"; this.onBroken(); this.wake(); }
 
   /* ---- what the page tells it ---- */
-  setSlot(e: HTMLElement | null, there = false) { if (e === this.slot) return; if (e) { this.from = this.at.R && !there ? { ...this.at } : null; if (this.from && !this.calm()) { this.move.jump(0); this.move.to = 1; } else this.move.jump(1); } this.slot = e; this.layers = null; this.wake(); }
+  setSlot(e: HTMLElement | null, there = false) { if (e === this.slot) return; if (e) { this.from = this.at.R && !there ? { ...this.at } : null; if (this.from && !this.calm()) { this.move.jump(0); this.move.to = 1; } else this.move.jump(1); } this.slot = e; this.eye.disconnect(); for (const x of [this.wall(), document.body]) if (e && x) this.eye.observe(x); this.layers = null; this.wake(); }
   setDay(acts: Act[], now: number, share: number, closed: boolean) {
     const first = !this.acts.size && !this.T, seen = new Set<string>();
     for (const a of acts) { seen.add(a.key); const o = this.acts.get(a.key); if (o) { Object.assign(o, a); o.gone = false; if (!this.awaited.has(a.key)) this.aim(o.g, a.size); } else { const g = new Spring(first || this.calm() ? a.size : 0, 0.5, 0.62); this.acts.set(a.key, { ...a, g }); if (!this.awaited.has(a.key)) this.aim(g, a.size); } }

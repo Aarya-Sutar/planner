@@ -1,6 +1,7 @@
 /* Hallmark · v2.0.0 · genre: modern-minimal · theme: own system, design.md · job: sign up · shape: one object, eight jobs · nav: wordmark and one action · footer: wordmark only · hero: Counter, five habits to tap · signature: the ring that takes each tap and travels down the page */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: V, the hero is still words beside a visual; the row to tap across its foot is what makes it this product's */
 .land{--gap:32px;--band:clamp(72px,9vw,128px);background:var(--page)}
+html .land main{padding:0}   /* the planner keeps a frame round its pages; here colour reaches every edge */
 .land .wrap{width:100%;max-width:1312px;margin-inline:auto;padding-inline:20px}
 .land h1,.land h2{overflow-wrap:break-word;min-width:0;text-wrap:balance}
 .land h2.wide{font-size:clamp(2rem,4vw,3.5rem);max-width:18ch}
@@ -52,7 +53,7 @@
 .know dl>div{padding-block:24px;border-top:1.5px solid var(--line-strong)}.know dt{font-weight:700;font-size:1.25rem;letter-spacing:-.015em}.know dd{margin-top:8px;max-width:58ch;color:var(--muted);font-size:1.0625rem;line-height:1.5}
 .spans .seggroup{background:var(--room-well)}.spans .seggroup button{color:var(--on-room)}.spans .seggroup [aria-pressed=true]{background:var(--on-room);color:var(--room-deep)}.spans p{margin-top:14px;min-height:3em;max-width:36ch;color:var(--room-soft)}
 .land .ask{background:var(--room-deep);color:var(--on-room)}.ask :focus-visible,.landfoot :focus-visible{outline-color:var(--on-room)}.ask .lead{color:var(--room-soft)}
-.landfoot{background:var(--room-deep);color:var(--on-room)}.landfoot .wrap{display:flex;justify-content:space-between;align-items:center;min-height:88px;border-top:1.5px solid var(--room)}.landfoot .textlink{color:var(--on-room)}
+.landfoot{background:var(--room-deep);color:var(--on-room)}.landfoot .wrap{display:flex;justify-content:space-between;align-items:center;min-height:88px;background:linear-gradient(var(--room),var(--room)) content-box top/100% 1.5px no-repeat}.landfoot .textlink{color:var(--on-room)}
 
 @media (max-width:899px){
   .land .hero{padding-block:88px 32px}.hero .say{min-height:0}
